@@ -202,8 +202,8 @@ catalogs:
       specifier: 1.14.7
       version: 1.14.7
     '@inlang/cli':
-      specifier: 3.7.1
-      version: 3.7.1
+      specifier: 3.8.0
+      version: 3.8.0
     '@inlang/plugin-next-intl':
       specifier: 2.4.9
       version: 2.4.9
@@ -514,7 +514,7 @@ importers:
         version: 4.14.1(playwright-core@1.65.1)
       '@inlang/cli':
         specifier: 'catalog:'
-        version: 3.7.1
+        version: 3.8.0
       '@inlang/plugin-next-intl':
         specifier: 'catalog:'
         version: 2.4.9(supports-color@10.2.2)
@@ -1599,8 +1599,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@inlang/cli@3.7.1':
-    resolution: {integrity: sha512-HEXEI4mJ7pMkE4h/0VX0Cs1j1TFCcFSSe7e1G/Ra7H5U7lSMViVMb898vAD4/UZtOB479obSJydNcMuWf/S6Pw==}
+  '@inlang/cli@3.8.0':
+    resolution: {integrity: sha512-EGFlkDTd2UUYnblOs48smTlK6+axXb1JgO2acRwLRDvM+pFONA5sZH7r5HpEZ+A7+ZqKBXQzdkxsRAwNLoWXqA==}
     engines: {node: '>=20.3.0'}
     hasBin: true
 
@@ -5980,7 +5980,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.5':
     optional: true
 
-  '@inlang/cli@3.7.1':
+  '@inlang/cli@3.8.0':
     dependencies:
       '@inlang/sdk': 4.3.0
       esbuild-wasm: 0.19.12
