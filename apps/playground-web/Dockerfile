@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29
 
-FROM node:26.13.1-alpine3.24 AS build
+FROM node:26.14.0-alpine3.24 AS build
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /repo
 COPY package.json ./
@@ -15,7 +15,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts \
     && rm -rf /build/.next/cache \
     && pnpm --filter playground-web deploy --prod /out
 
-FROM node:26.13.1-alpine3.24
+FROM node:26.14.0-alpine3.24
 RUN apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 NEXT_OTEL_FETCH_DISABLED=1
