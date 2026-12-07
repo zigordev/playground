@@ -19,6 +19,7 @@ declare global {
   interface Window {
     blockedByPolicy: string[];
     ranWithoutNonce?: boolean;
+    titles: string[];
   }
 }
 
@@ -297,7 +298,7 @@ describe('the notes', () => {
 });
 
 describe('live updates', () => {
-  it('refresh the notes page when the API says a note changed, through the proxy', async () => {
+  it('refresh the notes page when the API says a note changed, through the proxy, and keep its title', async () => {
     live.holdOpen = true;
     const context = await watchedContext({ locale: 'en' });
     await context.addCookies([{ name: sessionCookie, value: 'live-check', url: base }]);
@@ -309,6 +310,14 @@ describe('live updates', () => {
         await page.waitForTimeout(50);
       }
       expect(live.streams.size).toBe(1);
+      await page.evaluate(() => {
+        window.titles = [document.title];
+        new MutationObserver(() => {
+          if (document.title !== window.titles.at(-1)) {
+            window.titles.push(document.title);
+          }
+        }).observe(document, { childList: true, subtree: true, characterData: true });
+      });
 
       listed = [{ ...note, title: 'Buy oat milk' }];
       const change = { channel: 'notes:u1', changes: [{ type: 'note.updated', id: note.id }] };
@@ -317,6 +326,8 @@ describe('live updates', () => {
       }
 
       await page.getByText('Buy oat milk').waitFor({ timeout: 10_000 });
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.titles)).toEqual([textsIn('en')('app.name')]);
       expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
     } finally {
       live.holdOpen = false;

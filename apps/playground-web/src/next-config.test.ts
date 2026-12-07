@@ -5,4 +5,8 @@ describe('the Next.js settings', () => {
   it('keep the browser console out of the dev log, which would reload every page forever', () => {
     expect(nextConfig.logging).toEqual({ browserToTerminal: false });
   });
+
+  it('send every browser the title in the first HTML, so a refresh never leaves a page without one', () => {
+    expect(nextConfig.htmlLimitedBots).toEqual(/.*/);
+  });
 });

@@ -323,13 +323,15 @@ A notes page that is open hears at once when one of its notes changes, in anothe
 - The notes repository saves each new note, change and delete in a transaction that also sends a notice, `note.created`, `note.updated` or `note.deleted`, with the note's id. A note that belongs to nobody, made with an API key, sends none.
 - The web app's `apps/playground-web/src/app/notes/live-notes.client.tsx` keeps the stream open on both notes pages. The list asks the server for the page again on any change, and a note's page on a change to that note.
 - The health answer has the part `live`, which is up while the API listens to PostgreSQL. It is not required, so the API answers `degraded`, not `error`, while live updates are down.
-- The page check proves it on the built app: the stand-in API changes a note and sends the change, and the list shows the new title.
+- The page check proves it on the built app: the stand-in API changes a note and sends the change, and the list shows the new title, while the page keeps its own `<title>`.
 
 ## The pages and their security
 
 Every page wears the design system, `@zigordev/ui`, and follows the person's light or dark setting. The root layout draws a header, with the product's name and the language switch, and one `<main>`. The forms use React Hook Form with the Zod schemas of `apps/playground-web/src/lib/forms.ts`, so a field that fails says why under it, in the person's language. [Web apps](https://github.com/zigordev/toolkit/blob/main/docs/handbook/web-apps.md) explains each part.
 
 `apps/playground-web/src/proxy.ts` gives every page a content security policy with a fresh nonce: only scripts and styles that carry it run, from the page's own address, and nothing may show the page in a frame. So every page is rendered per request. The app has its own 404 page and error page, in both languages, because those of Next.js set inline styles.
+
+The root layout gives every page its title, the product's name, which a screen reader reads when the page loads. `apps/playground-web/next.config.ts` sets `htmlLimitedBots: /.*/`, so Next.js puts that title in the head of the first HTML for every browser, instead of streaming it after the page. A live refresh then never leaves the page without a title, as toolkit's [record 0072](https://github.com/zigordev/toolkit/blob/main/docs/adr/0072-web-apps-send-the-page-title-in-the-first-html.md) says.
 
 `pnpm test:browser`, from the root, runs the web app's browser tests and then its page check, in Chromium. The browser tests render each form and the account's buttons, click and type as a person would, and cover every module named `*.client.tsx`, which `pnpm check` leaves out of its coverage, against the same floor of 90%. The page check starts the web app from its build with a stand-in for the API, and opens every page: in English and Spanish, in light and in dark. It fails on any finding of axe, on anything the policy blocks and on any error in the browser. The pipeline's Browser job runs both on every pull request. Run `pnpm build` first, and `pnpm exec playwright install chromium` once.
 
