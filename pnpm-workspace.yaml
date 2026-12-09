@@ -41,7 +41,7 @@ catalog:
   "lefthook": 2.3.2
   "markdownlint-cli2": 0.24.2
   "next": 16.5.1
-  "next-intl": 4.16.4
+  "next-intl": 4.17.1
   "openapi-fetch": 0.17.0
   "openapi-react-query": 0.5.4
   "openapi-typescript": 7.13.0
