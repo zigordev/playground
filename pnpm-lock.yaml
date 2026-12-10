@@ -205,8 +205,8 @@ catalogs:
       specifier: 3.9.1
       version: 3.9.1
     '@inlang/plugin-next-intl':
-      specifier: 2.4.10
-      version: 2.4.10
+      specifier: 2.4.11
+      version: 2.4.11
     '@openfeature/server-sdk':
       specifier: 1.23.0
       version: 1.23.0
@@ -517,7 +517,7 @@ importers:
         version: 3.9.1
       '@inlang/plugin-next-intl':
         specifier: 'catalog:'
-        version: 2.4.10(supports-color@10.2.2)
+        version: 2.4.11(supports-color@10.2.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1602,12 +1602,8 @@ packages:
     engines: {node: '>=20.3.0'}
     hasBin: true
 
-  '@inlang/plugin-next-intl@2.4.10':
-    resolution: {integrity: sha512-rR7gD3Y6bPM7kyMNWYQwJNnVXnaJ0YM1isufnE7GcD1wp06uq1mWK+BkqmE2u55GlLfPSNIEQB+MiN5UEN4BNQ==}
-
-  '@inlang/sdk@4.3.1':
-    resolution: {integrity: sha512-l44ZFnTrPXUbrjBKwuFdXtjhm15LarlvDtWG7sHaCkgiAT7Mx3IPbwgPtD+ULFg05nRTbRrfMPyg9UuKbPW11Q==}
-    engines: {node: '>=20.0.0'}
+  '@inlang/plugin-next-intl@2.4.11':
+    resolution: {integrity: sha512-HyzyfNHDAuIJ+rnqGaMydGniMgDzTx/Bl3MOyhdnFFK/68qwD/BsaKuGn9nalfBd+FM0MSg0yc8czrMYaSOPlg==}
 
   '@inlang/sdk@4.3.2':
     resolution: {integrity: sha512-ejqbb5u6ELbkVeWvPZVgpsfNfr+O+zfCGAUE2HRKNg/k7Hmc0FV1KCLWYQliyYoRZ63eafmQvOPqw6Z2izdr8g==}
@@ -6057,23 +6053,16 @@ snapshots:
       esbuild-wasm: 0.19.12
       open: 10.2.0
 
-  '@inlang/plugin-next-intl@2.4.10(supports-color@10.2.2)':
+  '@inlang/plugin-next-intl@2.4.11(supports-color@10.2.2)':
     dependencies:
       '@babel/parser': 7.29.15
-      '@inlang/sdk': 4.3.1
+      '@inlang/sdk': 4.3.2
       '@sinclair/typebox': 0.31.28
       micromark: 4.0.3(supports-color@10.2.2)
       micromark-extension-frontmatter: 2.0.0
       micromark-extension-mdxjs: 3.0.0
     transitivePeerDependencies:
       - supports-color
-
-  '@inlang/sdk@4.3.1':
-    dependencies:
-      '@lix-js/sdk': 0.20.1
-      '@sinclair/typebox': 0.31.30
-      kysely: 0.28.20
-      uuid: 14.0.3
 
   '@inlang/sdk@4.3.2':
     dependencies:
