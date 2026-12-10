@@ -262,8 +262,8 @@ catalogs:
       specifier: 1.63.1
       version: 1.63.1
     '@zigordev/notifications-events':
-      specifier: 1.5.1
-      version: 1.5.1
+      specifier: 1.6.0
+      version: 1.6.0
     '@zigordev/otel':
       specifier: 1.63.1
       version: 1.63.1
@@ -271,8 +271,8 @@ catalogs:
       specifier: 1.63.1
       version: 1.63.1
     '@zigordev/stack':
-      specifier: 1.11.7
-      version: 1.11.7
+      specifier: 1.13.0
+      version: 1.13.0
     '@zigordev/test':
       specifier: 1.63.1
       version: 1.63.1
@@ -365,7 +365,7 @@ importers:
         version: 1.63.1(@biomejs/biome@2.6.10)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.0.2))(lefthook@2.3.2)(markdownlint-cli2@0.24.2(supports-color@10.2.2))
       '@zigordev/stack':
         specifier: 'catalog:'
-        version: 1.11.7
+        version: 1.13.0
       lefthook:
         specifier: 'catalog:'
         version: 2.3.2
@@ -413,7 +413,7 @@ importers:
         version: 1.63.1(@opentelemetry/api@1.10.0)(@zigordev/api@1.63.1(@zigordev/otel@1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(fastify@5.12.8)(openapi-types@12.1.3)(pg@8.23.1)(supports-color@10.2.2)(zod@4.6.7))(@zigordev/otel@1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(fastify@5.12.8)(pg@8.23.1)(react@19.3.1)(zod@4.6.7)
       '@zigordev/notifications-events':
         specifier: 'catalog:'
-        version: 1.5.1(@zigordev/events@1.63.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
+        version: 1.6.0(@zigordev/events@1.63.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
       '@zigordev/otel':
         specifier: 'catalog:'
         version: 1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2)
@@ -3098,8 +3098,8 @@ packages:
       react:
         optional: true
 
-  '@zigordev/notifications-events@1.5.1':
-    resolution: {integrity: sha512-vhBWyRw6dlhk4v7fz6tiy9rFIsxQ3XcxgSw5ole1jeahl9l3coSl1CvHCzlHwINLcMZFTafkbvUUioy+8zO9ZQ==}
+  '@zigordev/notifications-events@1.6.0':
+    resolution: {integrity: sha512-ryCOlByY8DcuohCG8lHTPfV/tjifkMmyurUQdl9srtpscyeiJ8UzhXPWdmM03QAnwlXEKOYTaRxRCm2LDauK1g==}
     engines: {node: '>=26'}
     peerDependencies:
       '@zigordev/events': ^1.26.0
@@ -3115,8 +3115,8 @@ packages:
     resolution: {integrity: sha512-79i92mk1hv6oXirF/XXTLt3zO2OJ4ox9gHJJ+1ET4JQOFeILs/W69FKZgznOMSU6vI5TezGRK6zQayL0V4zj5Q==}
     engines: {node: '>=26'}
 
-  '@zigordev/stack@1.11.7':
-    resolution: {integrity: sha512-PIqD7BQSTveYbHj/PWLETIMgtUD37c+rtcVGgsbAXk6o94I/zs7sfkR8nEgNk/trdHi4Gku4QD4q06Z/VHKciA==}
+  '@zigordev/stack@1.13.0':
+    resolution: {integrity: sha512-Qa94OHH4FjQp9LDE4jOEJD0vo1SJ6Cvu7lxKsu5n0i8uaIb7yYbnS0nMa279ks0Z7ymC/Xor1Ks4T43a8JZMbg==}
     engines: {node: '>=26'}
     hasBin: true
 
@@ -7425,7 +7425,7 @@ snapshots:
       pg: 8.23.1
       react: 19.3.1
 
-  '@zigordev/notifications-events@1.5.1(@zigordev/events@1.63.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)':
+  '@zigordev/notifications-events@1.6.0(@zigordev/events@1.63.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       '@zigordev/events': 1.63.1(@opentelemetry/api@1.10.0)(@zigordev/otel@1.63.1(@opentelemetry/api@1.10.0)(supports-color@10.2.2))(drizzle-orm@0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(supports-color@10.2.2)(zod@4.6.7)
       zod: 4.6.7
@@ -7455,7 +7455,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@zigordev/stack@1.11.7': {}
+  '@zigordev/stack@1.13.0': {}
 
   '@zigordev/test@1.63.1(bare-buffer@3.7.3)(supports-color@10.2.2)(vitest@5.1.2)':
     dependencies:
