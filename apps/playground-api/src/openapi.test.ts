@@ -18,12 +18,16 @@ describe('the committed OpenAPI file', () => {
     );
 
     expect(operations.sort()).toEqual([
+      'countNotes',
       'createNote',
       'deleteNote',
       'getHello',
       'getMe',
       'getNote',
       'listNotes',
+      'registerDevice',
+      'removeDevice',
+      'sendTestPush',
       'updateNote',
     ]);
   });

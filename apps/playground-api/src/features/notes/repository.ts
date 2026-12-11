@@ -1,7 +1,7 @@
 import { afterCursor, type CursorValue, keysetOrder, type SortDirection } from '@zigordev/api';
-import { and, eq, ilike, type SQL, sql } from 'drizzle-orm';
+import { and, count, eq, ilike, type SQL, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { notes } from '../../db/schema.ts';
+import { noteStatuses, notes } from '../../db/schema.ts';
 import { announceNote } from './live.ts';
 import type { CreateNote, UpdateNote } from './schemas.ts';
 
@@ -46,6 +46,21 @@ export function notesRepository(db: Database) {
         )
         .orderBy(...keysetOrder(columns, listing.direction))
         .limit(listing.limit + 1);
+    },
+    async counts(reach: Reach): Promise<Record<NoteRow['status'], number>> {
+      const rows = await db
+        .select({ status: notes.status, count: count() })
+        .from(notes)
+        .where(within(reach))
+        .groupBy(notes.status);
+      const counts = Object.fromEntries(noteStatuses.map((status) => [status, 0])) as Record<
+        NoteRow['status'],
+        number
+      >;
+      for (const row of rows) {
+        counts[row.status] = row.count;
+      }
+      return counts;
     },
     async find(id: string, reach: Reach): Promise<NoteRow | undefined> {
       const [row] = await db

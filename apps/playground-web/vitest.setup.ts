@@ -2,7 +2,7 @@ import { afterEach, vi } from 'vitest';
 import { testLocale } from './test/locale.ts';
 
 vi.mock('next-intl/server', async () => {
-  const { createTranslator } = await import('next-intl');
+  const { createFormatter, createTranslator } = await import('next-intl');
   const { messagesOf } = await import('./src/i18n/messages.ts');
   const { timeZone } = await import('./src/i18n/locales.ts');
   const translator = (namespace?: string) =>
@@ -16,6 +16,7 @@ vi.mock('next-intl/server', async () => {
     getLocale: async () => testLocale.current,
     getMessages: async () => messagesOf(testLocale.current),
     getTranslations: async (namespace?: string) => translator(namespace),
+    getFormatter: async () => createFormatter({ locale: testLocale.current, timeZone }),
     getRequestConfig: <T>(make: T) => make,
   };
 });

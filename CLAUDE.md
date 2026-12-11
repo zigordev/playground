@@ -4,18 +4,18 @@ The test product of the zigordev platform: an API on its own PostgreSQL and a we
 
 ## Where things live
 
-| Path                                   | What it holds                                                                                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/playground-api`                  | The API on `@zigordev/api`: the greeting behind a flag, the notes and sign-in, its flags in `flags.json`, its migrations in `drizzle/`, its `openapi.json`, its image   |
-| `apps/playground-web`                  | The web app on Next.js: the sign-in and notes pages on the design system, its texts in `messages/` with the inlang project, its page check in `browser/`, and its image |
-| `packages/playground-api-client`       | The API's typed client, written from `openapi.json`                                                                                                                     |
-| `packages/playground-client-generator` | The one package that writes those types, on its own TypeScript 5.9.3                                                                                                    |
-| `compose.yaml`                         | The whole product as it runs everywhere. `compose.local.yaml` and `compose.production.yaml` hold only the differences                                                   |
-| `compose.test.ts`                      | The test that holds the compose files and the Dockerfiles to the container rules                                                                                        |
-| `.env.production.example`              | The names of production's secrets. The values live in Parameter Store under `/playground/<NAME>`                                                                        |
-| `.github/workflows/ci.yml`             | The caller of toolkit's pipeline, publish and deploy workflows, pinned to one commit of toolkit                                                                         |
-| `.claude/`                             | The shared rules, skills, hooks and permissions. `zigordev sync` writes them                                                                                            |
-| `docs/`                                | The standard docs and the decision records                                                                                                                              |
+| Path                                   | What it holds                                                                                                                                                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/playground-api`                  | The API on `@zigordev/api`: the greeting behind a flag, the notes and sign-in, its flags in `flags.json`, its migrations in `drizzle/`, its `openapi.json`, its image                               |
+| `apps/playground-web`                  | The web app on Next.js: the sign-in and notes pages on the design system, its texts in `messages/` with the inlang project, its page check in `browser/`, its journey in `journeys/`, and its image |
+| `packages/playground-api-client`       | The API's typed client, written from `openapi.json`                                                                                                                                                 |
+| `packages/playground-client-generator` | The one package that writes those types, on its own TypeScript 5.9.3                                                                                                                                |
+| `compose.yaml`                         | The whole product as it runs everywhere. `compose.local.yaml` and `compose.production.yaml` hold only the differences                                                                               |
+| `compose.test.ts`                      | The test that holds the compose files and the Dockerfiles to the container rules                                                                                                                    |
+| `.env.production.example`              | The names of production's secrets. The values live in Parameter Store under `/playground/<NAME>`                                                                                                    |
+| `.github/workflows/ci.yml`             | The caller of toolkit's pipeline, publish and deploy workflows, pinned to one commit of toolkit                                                                                                     |
+| `.claude/`                             | The shared rules, skills, hooks and permissions. `zigordev sync` writes them                                                                                                                        |
+| `docs/`                                | The standard docs and the decision records                                                                                                                                                          |
 
 ## Commands
 
@@ -26,6 +26,7 @@ The test product of the zigordev platform: an API on its own PostgreSQL and a we
 - `pnpm dev api` or `pnpm dev web` runs that one app on this Mac with hot reload, beside the containers.
 - `pnpm check:contract` builds both images and holds them, and the compose files, to the platform contract.
 - `pnpm build && pnpm test:browser` runs the web app's browser tests, which cover every `*.client.tsx` against the floor, and then the page check, which opens every page in Chromium in both languages and both colour schemes, with axe. The pipeline's Browser job runs both on every pull request.
+- `pnpm test:journeys` walks the web app's journey in Chromium against the containers that `pnpm local:up` starts: it signs in, writes a note and signs out, and fails a page above the speed budget. The pipeline's Journeys job runs it on every pull request.
 - `pnpm --dir apps/playground-api run db:generate --name <change>` writes the SQL of a change to the API's schema. `run openapi` rewrites its `openapi.json`.
 - `pnpm --dir packages/playground-api-client run generate` writes the client's types from `openapi.json`.
 - `pnpm exec zigordev check` runs the rules a machine can check, and `pnpm exec zigordev sync` copies the shared files again.

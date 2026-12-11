@@ -16,9 +16,9 @@ A product on the platform is an API and a web app that is one of its clients. Th
 | `compose.local.yaml`                   | What differs on the laptop: the images are built here, and the address is `playground.localhost`                                                                                                                                                                            |
 | `compose.production.yaml`              | What differs in production: the address, and that the deploy runs the migrate job itself                                                                                                                                                                                    |
 | `compose.test.ts`                      | The test that holds the three compose files and the two Dockerfiles to the container rules                                                                                                                                                                                  |
-| `package.json`                         | The scripts `local:up`, `local:down`, `local:reset` and `check:contract`                                                                                                                                                                                                    |
+| `package.json`                         | The scripts `local:up`, `local:down`, `local:reset`, `check:contract` and `test:journeys`                                                                                                                                                                                   |
 | `.env.production.example`              | The names of the secrets that production needs. Only the names: the values live in AWS Parameter Store                                                                                                                                                                      |
-| `.github/workflows/ci.yml`             | The repo's caller: the pipeline on every pull request, then publish and deploy on every merge to `main`                                                                                                                                                                     |
+| `.github/workflows/ci.yml`             | The product's caller: the pipeline on every pull request, then publish and deploy on every merge to `main`                                                                                                                                                                  |
 | `docs/`                                | How to start it on a clean laptop, how it reaches production, what a user can do, and the decisions about this repo                                                                                                                                                         |
 
 Its product name is `playground`, so its apps are `playground-api` and `playground-web`. Every app has one name, in its folder, its package, its compose service, its image and its telemetry.
@@ -34,31 +34,31 @@ It has two jobs.
 
 ## What it is built with
 
-| Tool                             | What it does here                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Node.js 26                       | Runs both apps. The API's TypeScript files run directly, with no build step                              |
-| Fastify 5                        | Serves the API's routes                                                                                  |
-| Next.js 16                       | Builds the web app, and renders its page on the server at each request                                   |
-| React 19                         | The web app's pages                                                                                      |
-| next-intl                        | Picks each request's language, and gives each page its texts in English or Spanish                       |
-| `@zigordev/ui`                   | Every button, field, checkbox and message on the pages, from the design system, in light and in dark     |
-| React Hook Form                  | Every form, checked by a Zod schema, with each problem shown under its field in the person's language    |
-| TanStack Query                   | The notes forms' writes from the browser, through `openapi-react-query` on the typed client              |
-| Playwright and axe               | Open every page in Chromium and check it for accessibility and for its content security policy           |
-| `@zigordev/rum`                  | Browser monitoring with Grafana Faro, sending to `/rum` on the product's own address                     |
-| `@zigordev/live`                 | Tells the notes pages at once that a note changed, so they fetch it again                                |
-| The inlang CLI                   | Checks the texts inside `pnpm check`, through the `texts` rule of `zigordev check`                       |
-| `@zigordev/config`               | Reads each app's settings from the environment once, and stops the app when one is wrong                 |
-| `@zigordev/otel`                 | Each app's traces, metrics and log lines, and the answer of its health route                             |
-| `@zigordev/api`                  | The API's base: the error format, paging, sign-in checks, the OpenAPI pages, the database and the stop   |
-| PostgreSQL 18                    | The product's database, in a container of its own on a network of its own                                |
-| Drizzle                          | The API's queries, and with drizzle-kit the SQL of each migration                                        |
-| `@zigordev/test`                 | A real PostgreSQL for the API's tests, with one migrated copy per test file, and a real Kafka            |
-| `@zigordev/events`               | Saves each email request in the API's own database, sends it on to Kafka, and reads what became of it    |
-| `@zigordev/notifications-events` | The request and outcome events of the notifications service, and the names of their topics               |
-| Docker Compose                   | Runs the product as one project of two containers, on the network of the shared services                 |
-| The Node.js image                | The official image on Alpine Linux, at the same Node.js version as `mise.toml`. Both images are built on |
-| Vitest 5                         | Tests the routes and the page, each app once as a real process, and the compose files                    |
+| Tool                             | What it does here                                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js 26                       | Runs both apps. The API's TypeScript files run directly, with no build step                                                                 |
+| Fastify 5                        | Serves the API's routes                                                                                                                     |
+| Next.js 16                       | Builds the web app, and renders its page on the server at each request                                                                      |
+| React 19                         | The web app's pages                                                                                                                         |
+| next-intl                        | Picks each request's language, and gives each page its texts in English or Spanish                                                          |
+| `@zigordev/ui`                   | Every button, field, checkbox and message on the pages, from the design system, in light and in dark                                        |
+| React Hook Form                  | Every form, checked by a Zod schema, with each problem shown under its field in the person's language                                       |
+| TanStack Query                   | The notes forms' writes from the browser, through `openapi-react-query` on the typed client                                                 |
+| Playwright and axe               | Open every page in Chromium and check it for accessibility and for its content security policy, and walk the journey against the containers |
+| `@zigordev/rum`                  | Browser monitoring with Grafana Faro, sending to `/rum` on the product's own address                                                        |
+| `@zigordev/live`                 | Tells the notes pages at once that a note changed, so they fetch it again                                                                   |
+| The inlang CLI                   | Checks the texts inside `pnpm check`, through the `texts` rule of `zigordev check`                                                          |
+| `@zigordev/config`               | Reads each app's settings from the environment once, and stops the app when one is wrong                                                    |
+| `@zigordev/otel`                 | Each app's traces, metrics and log lines, and the answer of its health route                                                                |
+| `@zigordev/api`                  | The API's base: the error format, paging, sign-in checks, the OpenAPI pages, the database and the stop                                      |
+| PostgreSQL 18                    | The product's database, in a container of its own on a network of its own                                                                   |
+| Drizzle                          | The API's queries, and with drizzle-kit the SQL of each migration                                                                           |
+| `@zigordev/test`                 | A real PostgreSQL for the API's tests, with one migrated copy per test file, and a real Kafka                                               |
+| `@zigordev/events`               | Saves each email request in the API's own database, sends it on to Kafka, and reads what became of it                                       |
+| `@zigordev/notifications-events` | The request and outcome events of the notifications service, and the names of their topics                                                  |
+| Docker Compose                   | Runs the product as one project of two containers, on the network of the shared services                                                    |
+| The Node.js image                | The official image on Alpine Linux, at the same Node.js version as `mise.toml`. Both images are built on                                    |
+| Vitest 5                         | Tests the routes and the page, each app once as a real process, and the compose files                                                       |
 
 ## Quick start
 
@@ -153,15 +153,16 @@ The compose files set every one of them that a container needs. An app reads not
 
 Slice 2 gives the API its first real feature: notes, kept in the product's PostgreSQL.
 
-| Method and path                 | Operation    | Scope         | Answers                              |
-| ------------------------------- | ------------ | ------------- | ------------------------------------ |
-| `GET /api/v1/notes`             | `listNotes`  | `notes:read`  | 200 with a page of notes             |
-| `POST /api/v1/notes`            | `createNote` | `notes:write` | 201 with the note and its `Location` |
-| `GET /api/v1/notes/{noteId}`    | `getNote`    | `notes:read`  | 200 with the note, or 404            |
-| `PATCH /api/v1/notes/{noteId}`  | `updateNote` | `notes:write` | 200 with the changed note, or 404    |
-| `DELETE /api/v1/notes/{noteId}` | `deleteNote` | `notes:write` | 204, or 404                          |
+| Method and path                 | Operation    | Scope         | Answers                                   |
+| ------------------------------- | ------------ | ------------- | ----------------------------------------- |
+| `GET /api/v1/notes`             | `listNotes`  | `notes:read`  | 200 with a page of notes                  |
+| `GET /api/v1/notes/counts`      | `countNotes` | `notes:read`  | 200 with how many notes are open and done |
+| `POST /api/v1/notes`            | `createNote` | `notes:write` | 201 with the note and its `Location`      |
+| `GET /api/v1/notes/{noteId}`    | `getNote`    | `notes:read`  | 200 with the note, or 404                 |
+| `PATCH /api/v1/notes/{noteId}`  | `updateNote` | `notes:write` | 200 with the changed note, or 404         |
+| `DELETE /api/v1/notes/{noteId}` | `deleteNote` | `notes:write` | 204, or 404                               |
 
-A list filters by `status` and by `q`, a text that the title holds in any case, sorts by `createdAt`, `updatedAt` or `title`, newest first unless asked, and pages with `limit` and `cursor`. Every error is a problem in the platform's format, and the docs page at `/api/v1/docs` shows them all.
+A list filters by `status` and by `q`, a text that the title holds in any case, sorts by `createdAt`, `updatedAt` or `title`, newest first unless asked, and pages with `limit` and `cursor`. The counts cover every note the caller reaches, whatever the list's filters, so the notes page can show them in its tiles. Every error is a problem in the platform's format, and the docs page at `/api/v1/docs` shows them all.
 
 Who reaches which note, as [record 0054](https://github.com/zigordev/toolkit/blob/main/docs/adr/0054-a-signed-in-person-reaches-only-the-notes-they-wrote.md) says:
 
@@ -211,6 +212,40 @@ const { data, error } = await api.GET('/api/v1/notes', { params: { query: { stat
 
 After a change to `openapi.json`, write the types again with `pnpm --dir packages/playground-api-client run generate`. A test fails while they differ from the file. The generator runs on TypeScript 5.9.3, because openapi-typescript does not run on TypeScript 7. toolkit's [record 0036](https://github.com/zigordev/toolkit/blob/main/docs/adr/0036-the-client-generator-runs-on-its-own-typescript-5.md) says why, and when that ends.
 
+## The phones for push
+
+Each product keeps its people's phones, so that it can send them push messages through the notifications service, as [record 0070](https://github.com/zigordev/toolkit/blob/main/docs/adr/0070-push-uses-expo-notifications-and-a-firebase-project-per-product.md) says. A phone's push token belongs to the person who registered it last, and no answer ever carries it.
+
+| Method and path                     | Operation        | Who                | Answers                                                                                                                     |
+| ----------------------------------- | ---------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/devices`              | `registerDevice` | A signed-in person | 201 with the device and its `Location`, or 200 for a known token                                                            |
+| `POST /api/v1/devices/test-push`    | `sendTestPush`   | A signed-in person | 202 with how many phones the test goes to, 409 `device.none` for a person with no phone, or 429 within a minute of the last |
+| `DELETE /api/v1/devices/{deviceId}` | `removeDevice`   | A signed-in person | 204, or 404 for a device that is not theirs                                                                                 |
+
+An API key gets 403 from all three, because it has no phone. Deleting a person deletes their phones. A token has the shape that the notifications service accepts, 1 to 4,096 visible ASCII characters, so a token the service would refuse is refused at registration.
+
+### The test push
+
+The mobile app's account screen shows "Send a test notification" once notifications are on, as [record 0073](https://github.com/zigordev/toolkit/blob/main/docs/adr/0073-a-phone-tests-its-push-with-a-button-once-a-minute.md) says. The playground takes the mobile app in a pull request of its own, once `@zigordev/ui-native` is on npm, so until then a test push can only be asked for through the API. It proves the whole path with one press: the API, Kafka, the notifications service, FCM and the phone.
+
+1. The API saves one `push.requested` event for each of the person's phones, in one transaction, in `events_outbox`, and answers 202. The relay hands them to the notifications service like an email, as [the next section](#the-emails-through-notifications) shows.
+2. The push says "Notifications work" in the language that the request's `Accept-Language` names, English or Spanish, and in English for any other. Its title and body live in `src/features/devices/test-push.ts`, in code like the emails' texts in `@zigordev/email`, because only the web app has an inlang project. The labels `template` and `locale` go with it.
+3. A person may ask once a minute. `limitEachCaller` of [`@zigordev/api`](https://github.com/zigordev/toolkit/blob/main/packages/api/README.md) counts each person, and each route, on its own, and the limit for each address that every route has stays in force. A second press within the minute gets 429 with `Retry-After`.
+4. The service answers on the app's outcome topic, where the consumer that reads the emails' outcomes reads the pushes' too. When FCM says that a phone's token is no longer registered, or is no token, as `unregistered` or `invalid_token`, the consumer deletes that phone in the same transaction, so the next push goes only to phones that still listen. Every other failure stays a warning in the log.
+
+| Log event        | Level | Fields                                                     | Written when                                                                             |
+| ---------------- | ----- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `push.requested` | info  | `requestId`, `deviceId`, `template`                        | The request is saved in the outbox                                                       |
+| `push.sent`      | info  | `requestId`, `deviceId`, `attempts`                        | The notifications service says FCM took it                                               |
+| `push.failed`    | info  | `requestId`, `deviceId`, `attempts`, `reason`, `forgotten` | FCM says the phone is gone. `forgotten` says whether the API still had it and deleted it |
+| `push.failed`    | warn  | `requestId`, `deviceId`, `attempts`, `reason`              | The notifications service says it will never send it, for any other reason               |
+
+No line carries a token, a title or a body. Sent means that FCM took the push, not that the phone showed it: the phone may be off, or its notifications turned off.
+
+An iPhone gets no push yet, because the notifications service sends through FCM only, which reaches Android. Its answer for an iPhone is `push.failed` with `not_configured`, a warning, until the service learns APNs, Apple's push service, as [record 0045](https://github.com/zigordev/toolkit/blob/main/docs/adr/0045-mobile-apps-are-built-with-expo-beside-the-web-app.md) plans.
+
+On this Mac a push reaches a phone only when the laptop's notifications service has the key of the test project `zigordev-test`, at `~/.config/zigordev/firebase/zigordev-test.service-account.json`. `zigordev-stack up` passes it on when the file exists, and its last line says which. Without it every push fails as `not_configured`, and the API logs a warning.
+
 ## Sign-in
 
 People sign in through [`@zigordev/auth`](https://github.com/zigordev/toolkit/blob/main/packages/auth/README.md), with email and a password, passkeys, optional two-factor and Google, as [record 0050](https://github.com/zigordev/toolkit/blob/main/docs/adr/0050-sign-in-carries-over-novembers-design.md) says. Better Auth runs in the API, which serves `/api/auth/*`, keeps users and sessions in the API's own database, and answers `GET /api/v1/me` with the person who is signed in. Every other route takes a session or an API key: a person who is signed in reaches the notes they wrote, and an API key needs the notes scopes, as [the notes API](#the-notes-api) says.
@@ -221,7 +256,7 @@ People sign in through [`@zigordev/auth`](https://github.com/zigordev/toolkit/bl
 
 Sign-in sends four emails: verify an address, choose a new password, someone tried to sign up with your address, and confirm a deletion. The API builds each with [`@zigordev/email`](https://github.com/zigordev/toolkit/blob/main/packages/email/README.md), in the language the browser asks for, and the notifications service delivers it, as the next section says.
 
-The web app has the pages: `/sign-in` with a password, Google or a passkey, `/sign-up`, `/two-factor` for the authenticator's code or a backup code, and `/account` to add a passkey, turn on two-factor, sign out or delete the account. They use `@zigordev/auth/client` and the design system. `/sign-in` sends a person who is signed in on to `next`, only a path on this site, and `/account` sends a person who is not to `/sign-in` and back.
+The web app has the pages: `/sign-in` with a password, Google or a passkey, `/sign-up`, `/two-factor` for the authenticator's code or a backup code, and `/account` to add a passkey, turn on two-factor, sign out or delete the account. They use `@zigordev/auth/client`, and wear the design system, as [the pages and their security](#the-pages-and-their-security) says. `/sign-in` sends a person who is signed in on to `next`, only a path on this site, and `/account` sends a person who is not to `/sign-in` and back.
 
 ### Google on this Mac
 
@@ -248,7 +283,7 @@ flowchart LR
 1. Sign-in calls the API's sender, which saves the email as an `email.requested` event in the table `events_outbox`, in the API's own database. The request holds the address, the subject and both bodies, and the labels `template` and `locale`.
 2. The relay of `@zigordev/events` sends the saved events to the topic `notifications.requests.playground-api` within a second. While Kafka is down they wait in the table, and sign-up keeps working.
 3. The notifications service delivers the email, from `no-reply@zigordev.com`, the first sender of `playground-api` in its `producers.json`. On this Mac the email lands in Mailpit.
-4. The service answers on `notifications.outcomes.playground-api`, and the API's consumer, in the group `playground-api.email-outcomes`, logs the answer.
+4. The service answers on `notifications.outcomes.playground-api`, and the API's consumer, in the group `playground-api.notification-outcomes`, logs the answer. The same consumer reads the outcomes of pushes, as [the test push](#the-test-push) says.
 
 The request's id comes from the key that sign-in gives each email: it is the SHA-256 of the app's name and the key, written as a UUID of version 8. The notifications service accepts an id once, so a retry never sends twice, and the notice that someone tried to sign up with an address goes out at most once in each ten-minute window, as `@zigordev/auth` promises.
 
@@ -327,13 +362,15 @@ A notes page that is open hears at once when one of its notes changes, in anothe
 
 ## The pages and their security
 
-Every page wears the design system, `@zigordev/ui`, and follows the person's light or dark setting. The root layout draws a header, with the product's name and the language switch, and one `<main>`. The forms use React Hook Form with the Zod schemas of `apps/playground-web/src/lib/forms.ts`, so a field that fails says why under it, in the person's language. [Web apps](https://github.com/zigordev/toolkit/blob/main/docs/handbook/web-apps.md) explains each part.
+Every page wears the design system, `@zigordev/ui`, and follows the person's light or dark setting. The root layout draws the design system's app shell: a skip link, a top bar with the product's name and the language switch, the main places, Home, Notes and Account, in a bar at the bottom of a phone and in a rail beside the content on a wider screen, and one `<main>`. Ctrl+K or ⌘K, or the search button in the top bar, opens the command palette, which finds the same places and the other language. The notes list follows the product look of every zigordev product: tiles with how many notes are open and done, a segmented filter and a card for each note with its state in a pill. A note's page shows breadcrumbs back to the list. Once signed in, the account menu in the top bar holds the language, light or dark, the account page and sign out. The forms use React Hook Form with the Zod schemas of `apps/playground-web/src/lib/forms.ts`, so a field that fails says why under it, in the person's language. [Web apps](https://github.com/zigordev/toolkit/blob/main/docs/handbook/web-apps.md) explains each part.
 
 `apps/playground-web/src/proxy.ts` gives every page a content security policy with a fresh nonce: only scripts and styles that carry it run, from the page's own address, and nothing may show the page in a frame. So every page is rendered per request. The app has its own 404 page and error page, in both languages, because those of Next.js set inline styles.
 
 The root layout gives every page its title, the product's name, which a screen reader reads when the page loads. `apps/playground-web/next.config.ts` sets `htmlLimitedBots: /.*/`, so Next.js puts that title in the head of the first HTML for every browser, instead of streaming it after the page. A live refresh then never leaves the page without a title, as toolkit's [record 0072](https://github.com/zigordev/toolkit/blob/main/docs/adr/0072-web-apps-send-the-page-title-in-the-first-html.md) says.
 
 `pnpm test:browser`, from the root, runs the web app's browser tests and then its page check, in Chromium. The browser tests render each form and the account's buttons, click and type as a person would, and cover every module named `*.client.tsx`, which `pnpm check` leaves out of its coverage, against the same floor of 90%. The page check starts the web app from its build with a stand-in for the API, and opens every page: in English and Spanish, in light and in dark. It fails on any finding of axe, on anything the policy blocks and on any error in the browser. The pipeline's Browser job runs both on every pull request. Run `pnpm build` first, and `pnpm exec playwright install chromium` once.
+
+`pnpm test:journeys` runs the journey, `apps/playground-web/journeys/notes.test.ts`, in Chromium, against the playground's own containers behind the ingress at `http://playground.localhost`, so start them first with `pnpm local:up`. It makes an account on a `journeys.example` address through the API and confirms it in the database. Then it signs in, writes a note, signs out, and checks that the notes page asks to sign in again. It deletes the account at the end. It proves the wiring that every product keeps: the ingress, the session cookie, the web app's calls to the API, and the database. It does not test each page, which the page check does. On the way it measures LCP, INP and CLS on each page it loads, prints them, and fails above the thresholds that web.dev calls good: 2.5 seconds, 200 milliseconds and 0.1. A product adds journeys of its own beside it, as [record 0076](https://github.com/zigordev/toolkit/blob/main/docs/adr/0076-the-template-tests-its-web-app-with-one-journey-and-a-speed-check.md) says. The pipeline's Journeys job runs it on every pull request. Chromium has to be installed once: `pnpm exec playwright install chromium`.
 
 Browser monitoring starts on every page once `RUM_URL` names a path on the product's own address. The compose files set it to `/rum`, which platform's shared services route to Alloy's Faro receiver on every address, the laptop's from `@zigordev/stack` 1.11.0 on. [`@zigordev/rum`](https://github.com/zigordev/toolkit/blob/main/packages/rum/README.md) runs Grafana Faro and keeps every query, user and console line in the browser. The playground tracks two interactions, `note.created` and `note.deleted`, listed in `apps/playground-web/src/lib/interactions.ts`. In Grafana, `{source="browser", app_name="playground-web"}` finds the browser's lines in Loki, and its traces continue in the API through the `traceparent` header.
 
@@ -461,6 +498,7 @@ The template grows in slices, and each new slice reaches this repo as one pull r
 
 - **Google in production:** sign-in at `playground.zigordev.com` offers email and passkeys. Google needs an OAuth client for that address, and its two values in Parameter Store.
 - **What a failed email changes:** the API logs `email.failed`, and nothing more. Telling the person, such as on `/account`, is left for later.
+- **The mobile app:** the template's Expo app, `apps/playground-mobile`, arrives in a pull request of its own once `@zigordev/ui-native`, the design system's components for React Native, is on npm. Until then the API already keeps phones and sends a test push, but nothing on this repo registers a phone.
 
 ## Known limits
 

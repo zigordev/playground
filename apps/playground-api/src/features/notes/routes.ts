@@ -5,6 +5,7 @@ import { type Database, notesRepository, type Reach } from './repository.ts';
 import {
   createNoteBody,
   listNotesQuery,
+  noteCounts,
   noteParams,
   noteSchema,
   notesPage,
@@ -45,6 +46,23 @@ export const notes: ApiPlugin<NotesOptions> = async (app, options) => {
     },
     async (request) => {
       return service.list(request.query, reachOf(request, 'notes:read'));
+    }
+  );
+
+  app.get(
+    '/counts',
+    {
+      schema: {
+        summary: 'Count the notes in each state',
+        description:
+          'A person who is signed in counts the notes they wrote. A caller with an API key needs the scope, and counts every note.',
+        tags,
+        operationId: 'countNotes',
+        response: { 200: noteCounts, ...problemResponses(401, 403) },
+      },
+    },
+    async (request) => {
+      return service.counts(reachOf(request, 'notes:read'));
     }
   );
 

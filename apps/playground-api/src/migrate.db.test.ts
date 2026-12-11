@@ -33,13 +33,15 @@ describe('the migrate job', () => {
 
     expect(code).toBe(0);
     expect(logs.find('migration.finished')).toEqual([
-      expect.objectContaining({ applied: 5, total: 5 }),
+      expect.objectContaining({ applied: 6, total: 6 }),
     ]);
     const client = new pg.Client({ connectionString: address(name, password, name) });
     await client.connect();
-    const { rows } = await client.query('SELECT count(*)::int AS notes FROM notes');
+    const { rows } = await client.query(
+      'SELECT (SELECT count(*)::int FROM notes) AS notes, (SELECT count(*)::int FROM devices) AS devices'
+    );
     await client.end();
-    expect(rows).toEqual([{ notes: 0 }]);
+    expect(rows).toEqual([{ notes: 0, devices: 0 }]);
   });
 
   it('ends with code 1 when it cannot reach the database, and says so', async () => {

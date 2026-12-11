@@ -48,10 +48,12 @@ describe('the client against the running API', () => {
 
     const listed = await client.GET('/api/v1/notes', { params: { query: { q: 'client' } } });
     const read = await client.GET('/api/v1/notes/{noteId}', { params: { path: { noteId: id } } });
+    const counts = await client.GET('/api/v1/notes/counts');
 
     expect(created.response.status).toBe(201);
     expect(listed.data?.items.map((note) => note.id)).toEqual([id]);
     expect(read.data?.title).toBe('From the client');
+    expect(counts.data).toEqual({ open: 1, done: 0 });
   });
 
   it('gives back the problem of an error, with its code', async () => {

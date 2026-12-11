@@ -11,16 +11,18 @@ The playground is a test product, so its users are few: a visitor, a person who 
 
 ## A person with an account
 
-| Flow                   | Where                    | What happens                                                                                                                              |
-| ---------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign up                | `/sign-up`               | An email and a password. An email to confirm the address arrives from `no-reply@zigordev.com`, in the language the browser asks for       |
-| Confirm the address    | The button in that email | Confirms the address and signs the person in                                                                                              |
-| Sign in                | `/sign-in`               | With the password or a passkey. A person who turned on two-factor goes on to `/two-factor`, for the authenticator's code or a backup code |
-| Look after the account | `/account`               | Add a passkey, turn on two-factor, sign out, or delete the account, which an email confirms. The account's notes go with it               |
-| Keep notes             | `/notes`                 | The person's own notes, newest first, with a search on the titles, a filter on open or done, and "Show more" for the next page            |
-| Write a note           | `/notes/new`             | A title and a text                                                                                                                        |
-| Change a note          | `/notes/{noteId}`        | The same form, with the box "Done", and a delete that asks once more. Another person's note answers 404                                   |
-| Change the language    | The switch on every page | English or Spanish, kept in the cookie `playground.locale`. Without a choice, the browser's language, and then English                    |
+| Flow                     | Where                          | What happens                                                                                                                                                                      |
+| ------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign up                  | `/sign-up`                     | An email and a password. An email to confirm the address arrives from `no-reply@zigordev.com`, in the language the browser asks for                                               |
+| Confirm the address      | The button in that email       | Confirms the address and signs the person in                                                                                                                                      |
+| Sign in                  | `/sign-in`                     | With the password or a passkey. A person who turned on two-factor goes on to `/two-factor`, for the authenticator's code or a backup code                                         |
+| Look after the account   | `/account`                     | Add a passkey, turn on two-factor, sign out, or delete the account, which an email confirms. The account's notes go with it                                                       |
+| Keep notes               | `/notes`                       | The person's own notes, newest first, under tiles that count the open and the done ones, with a search on the titles, a filter on open or done, and "Show more" for the next page |
+| Find a page or an action | The search in the header       | Type to find a place, such as the notes or the account, and go to it                                                                                                              |
+| Choose light or dark     | The account menu in the header | System, Light or Dark, kept in the cookie `playground.mode`. System follows the device's setting                                                                                  |
+| Write a note             | `/notes/new`                   | A title and a text                                                                                                                                                                |
+| Change a note            | `/notes/{noteId}`              | The same form, with the box "Done", and a delete that asks once more. Another person's note answers 404                                                                           |
+| Change the language      | The switch on every page       | English or Spanish, kept in the cookie `playground.locale`. Without a choice, the browser's language, and then English                                                            |
 
 Someone who tries to sign up with an address that already has an account gets no error on the page. The owner of the address gets an email instead, at most once in ten minutes.
 

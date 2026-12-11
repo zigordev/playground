@@ -5,7 +5,14 @@ import { captureLogs } from '@zigordev/test/app';
 import type { FastifyRequest } from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { requestIdOf } from './emails.ts';
-import { anyOf, authEmailRequest, emailOf, languageOf, sendAuthEmails } from './sign-in.ts';
+import {
+  anyOf,
+  authEmailRequest,
+  emailOf,
+  languageFrom,
+  languageOf,
+  sendAuthEmails,
+} from './sign-in.ts';
 
 const request = {} as FastifyRequest;
 
@@ -54,6 +61,15 @@ describe('languageOf', () => {
     expect(languageOf(asking('fr-FR, en-GB;q=0.7'))).toBe('en');
     expect(languageOf(asking('de'))).toBe('en');
     expect(languageOf(undefined)).toBe('en');
+  });
+});
+
+describe('languageFrom', () => {
+  it('reads an Accept-Language header as a Fastify request carries it', () => {
+    expect(languageFrom('es')).toBe('es');
+    expect(languageFrom('pt-BR,es;q=0.5')).toBe('es');
+    expect(languageFrom(undefined)).toBe('en');
+    expect(languageFrom(null)).toBe('en');
   });
 });
 

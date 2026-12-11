@@ -49,8 +49,10 @@ const note = {
 
 let server: Server;
 let answerNotes: (url: URL, response: ServerResponse) => void;
+let answerCounts: (response: ServerResponse) => void;
 let seen: { path: string; cookie: string | undefined }[];
 const t = textsIn('en');
+const created = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
 
 function json(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, { 'content-type': 'application/json' });
@@ -60,11 +62,14 @@ function json(response: ServerResponse, status: number, body: unknown): void {
 beforeEach(async () => {
   seen = [];
   answerNotes = (_url, response) => json(response, 200, { items: [note] });
+  answerCounts = (response) => json(response, 200, { open: 1, done: 0 });
   server = createServer((incoming: IncomingMessage, response) => {
     const url = new URL(incoming.url ?? '/', 'http://stand-in');
     seen.push({ path: `${url.pathname}${url.search}`, cookie: incoming.headers.cookie });
     if (url.pathname === '/api/auth/get-session') {
       json(response, 200, incoming.headers.cookie === undefined ? null : session);
+    } else if (url.pathname === '/api/v1/notes/counts') {
+      answerCounts(response);
     } else {
       answerNotes(url, response);
     }
@@ -101,14 +106,68 @@ describe('the notes list', () => {
     const html = await list();
 
     expect(html).toContain(`<h1>${asHtml(t('notes.title'))}</h1>`);
-    expect(html).toContain(`href="/notes/${note.id}"`);
-    expect(html).toContain('>Buy milk</a>');
-    expect(html).toContain(`>${asHtml(t('notes.open'))}</span>`);
+    expect(html).toContain(
+      `<div class="ds-card__title"><a href="/notes/${note.id}">Buy milk</a></div>`
+    );
+    expect(html).toContain(
+      `<div class="ds-card__label">${created.format(new Date(note.createdAt))}</div>`
+    );
+    expect(html).toContain(
+      `<span class="ds-pill" data-tone="accent">${asHtml(t('notes.open'))}</span>`
+    );
     expect(html).toContain('href="/notes/new"');
-    expect(seen.find((call) => call.path.startsWith('/api/v1/notes'))).toEqual({
+    expect(seen.find((call) => call.path === '/api/v1/notes')).toEqual({
       path: '/api/v1/notes',
       cookie: 'playground.session_token=abc',
     });
+  });
+
+  it("shows the counts of the person's notes in tiles, from the API, with the person's cookie", async () => {
+    answerCounts = (response) => json(response, 200, { open: 3, done: 1209 });
+
+    const html = await list();
+
+    expect(html).toContain('<dl class="ds-tiles">');
+    expect(html).toContain(
+      `<dt class="ds-tile__label">${asHtml(t('notes.countAll'))}</dt><dd class="ds-tile__value">1,212</dd>`
+    );
+    expect(html).toContain(
+      `<dt class="ds-tile__label">${asHtml(t('notes.countOpen'))}</dt><dd class="ds-tile__value">3</dd>`
+    );
+    expect(html).toContain(
+      `<dt class="ds-tile__label">${asHtml(t('notes.countDone'))}</dt><dd class="ds-tile__value">1,209</dd>`
+    );
+    expect(seen.find((call) => call.path === '/api/v1/notes/counts')).toEqual({
+      path: '/api/v1/notes/counts',
+      cookie: 'playground.session_token=abc',
+    });
+  });
+
+  it('marks a done note with the pill of success', async () => {
+    answerNotes = (_url, response) => json(response, 200, { items: [{ ...note, status: 'done' }] });
+
+    expect(await list()).toContain(
+      `<span class="ds-pill" data-tone="success">${asHtml(t('notes.done'))}</span>`
+    );
+  });
+
+  it('leaves the tiles out when the API refuses the counts, and still lists the notes', async () => {
+    answerCounts = (response) => json(response, 500, { title: 'Broken' });
+
+    const html = await list();
+
+    expect(html).not.toContain('ds-tiles');
+    expect(html).toContain('>Buy milk</a>');
+  });
+
+  it('shows the alert and no tiles when the API drops the connection', async () => {
+    answerNotes = (_url, response) => response.socket?.destroy();
+    answerCounts = (response) => response.socket?.destroy();
+
+    const html = await list();
+
+    expect(html).toContain(asHtml(t('notes.loadFailed')));
+    expect(html).not.toContain('ds-tiles');
   });
 
   it('asks the API for the status and the search of the address, and keeps them in the filters', async () => {
@@ -158,7 +217,7 @@ describe('one note', () => {
     return Note({ params: Promise.resolve({ noteId }) });
   }
 
-  it('shows the note in its form, with the way back and the delete button', async () => {
+  it('shows the note in its form, with the breadcrumbs back to the list and the delete button', async () => {
     answerNotes = (_url, response) => json(response, 200, note);
 
     const html = render(await one(note.id));
@@ -167,7 +226,14 @@ describe('one note', () => {
     expect(html).toContain('value="Buy milk"');
     expect(html).toContain('Two litres</textarea>');
     expect(html).toContain(`>${asHtml(t('notes.delete'))}</button>`);
-    expect(html).toContain('href="/notes"');
+    expect(html).toContain(
+      `<nav aria-label="${asHtml(t('nav.breadcrumbs'))}" class="ds-breadcrumbs">`
+    );
+    expect(html).toMatch(/<a [^>]*href="\/notes"[^>]*>/);
+    expect(html).toContain(`<span class="ds-breadcrumbs__text">${asHtml(t('nav.notes'))}</span>`);
+    expect(html).toContain(
+      '<span class="ds-breadcrumbs__current" aria-current="page">Buy milk</span>'
+    );
   });
 
   it("answers 404 for a note that is missing or someone else's, and for an id that is not one", async () => {
@@ -194,6 +260,10 @@ describe('a new note', () => {
     const html = render(await NewNote());
 
     expect(html).toContain(`<h1>${asHtml(t('notes.newTitle'))}</h1>`);
+    expect(html).toContain(
+      `<span class="ds-breadcrumbs__current" aria-current="page">${asHtml(t('notes.newTitle'))}</span>`
+    );
+    expect(html).toMatch(/<a [^>]*href="\/notes"[^>]*>/);
     expect(html).toContain(asHtml(t('notes.titleLabel')));
     expect(html).not.toContain('type="checkbox"');
     expect(html).toContain(`>${asHtml(t('notes.save'))}</button>`);

@@ -39,6 +39,11 @@ export const listNotesQuery = listQuery({
 
 export const notesPage = pageSchema(noteSchema);
 
+const count = z.int().nonnegative();
+
+export const noteCounts = z.object({ open: count, done: count });
+
 export type CreateNote = z.output<typeof createNoteBody>;
 export type UpdateNote = z.output<typeof updateNoteBody>;
 export type ListNotes = z.output<typeof listNotesQuery>;
+export type NoteCounts = z.output<typeof noteCounts>;

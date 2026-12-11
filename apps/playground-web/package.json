@@ -13,7 +13,8 @@
     "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --hostname 127.0.0.1 --port 3001",
     "start": "NEXT_TELEMETRY_DISABLED=1 NEXT_OTEL_FETCH_DISABLED=1 node --import @zigordev/otel/register node_modules/next/dist/bin/next start",
     "typecheck": "tsc -p tsconfig.json",
-    "test:browser": "vitest run --config vitest.browser.config.ts --coverage && vitest run --config vitest.pages.config.ts"
+    "test:browser": "vitest run --config vitest.browser.config.ts --coverage && vitest run --config vitest.pages.config.ts",
+    "test:journeys": "vitest run --config vitest.journeys.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "catalog:",
@@ -40,12 +41,14 @@
     "@inlang/cli": "catalog:",
     "@inlang/plugin-next-intl": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@zigordev/dev": "catalog:",
+    "pg": "catalog:shipped",
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
