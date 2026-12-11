@@ -338,6 +338,40 @@ describe('GET /api/v1/notes', () => {
   });
 });
 
+describe('GET /api/v1/notes/counts', () => {
+  beforeEach(async () => {
+    await clear();
+  });
+
+  async function counts(key = reader) {
+    return server.app.inject({ method: 'GET', url: '/api/v1/notes/counts', headers: as(key) });
+  }
+
+  it('counts the notes in each state, and zero for a state that has none', async () => {
+    const empty = await counts();
+    expect(empty.statusCode).toBe(200);
+    expect(empty.json()).toEqual({ open: 0, done: 0 });
+
+    await create({ title: 'Buy milk' });
+    await create({ title: 'Bake bread' });
+    expect((await counts()).json()).toEqual({ open: 2, done: 0 });
+
+    await create({ title: 'Call the bank', status: 'done' });
+    expect((await counts()).json()).toEqual({ open: 2, done: 1 });
+  });
+
+  it('answers 401 without a key, and 403 to a key without the scope', async () => {
+    const anonymous = await server.app.inject({ method: 'GET', url: '/api/v1/notes/counts' });
+
+    expectProblem(anonymous, { status: 401, code: 'auth.unauthenticated' });
+    const problem = expectProblem(await counts(stranger), {
+      status: 403,
+      code: 'auth.forbidden',
+    });
+    expect(problem.params).toEqual({ scope: 'notes:read' });
+  });
+});
+
 describe('GET /health', () => {
   it('answers 200 ok with the database up, and names its version', async () => {
     vi.stubEnv('OTEL_SERVICE_VERSION', '1f3a9c2');

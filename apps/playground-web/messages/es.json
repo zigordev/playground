@@ -1,12 +1,35 @@
 {
   "app": {
     "name": "Playground",
-    "home": "Playground, la página de inicio"
+    "home": "Playground, la página de inicio",
+    "skipToContent": "Saltar al contenido"
   },
   "language": {
     "label": "Idioma",
     "en": "English",
     "es": "Español"
+  },
+  "nav": {
+    "label": "Principal",
+    "home": "Inicio",
+    "notes": "Notas",
+    "account": "Cuenta",
+    "breadcrumbs": "Ruta de navegación"
+  },
+  "palette": {
+    "label": "Buscar",
+    "placeholder": "Busca lugares y acciones",
+    "empty": "No hay resultados",
+    "close": "Cerrar",
+    "places": "Ir a"
+  },
+  "accountMenu": {
+    "label": "Tu cuenta, {name}",
+    "appearance": "Apariencia",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "settings": "Ajustes de la cuenta"
   },
   "home": {
     "title": "Playground",
@@ -75,6 +98,19 @@
     "deleteAsked": "Revisa tu bandeja de entrada: un enlace borra tu cuenta.",
     "deleteFailed": "La petición ha fallado."
   },
+  "push": {
+    "channel": "Notas",
+    "turnOn": "Activar las notificaciones",
+    "on": "Las notificaciones están activadas en este teléfono.",
+    "denied": "Las notificaciones están desactivadas en los ajustes de este teléfono.",
+    "unavailable": "Esta versión de la app no puede recibir notificaciones.",
+    "failed": "No se pudieron activar las notificaciones. Inténtalo de nuevo.",
+    "test": "Enviar una notificación de prueba",
+    "testSent": "Enviada. Llega a cada uno de tus teléfonos en unos segundos.",
+    "testWait": "Espera un minuto antes de la próxima prueba.",
+    "testNone": "Este teléfono ya no recibe notificaciones. Vuelve a activarlas.",
+    "testFailed": "No se pudo enviar la prueba. Inténtalo de nuevo."
+  },
   "fields": {
     "required": "Rellena este campo.",
     "email": "Escribe una dirección de correo, como ada@example.com.",
@@ -101,6 +137,9 @@
     "allNotes": "Todas",
     "openNotes": "Abiertas",
     "doneNotes": "Hechas",
+    "countAll": "Todas las notas",
+    "countOpen": "Abiertas",
+    "countDone": "Hechas",
     "open": "Abierta",
     "done": "Hecha",
     "markDone": "Hecha",
@@ -114,7 +153,6 @@
     "save": "Guardar la nota",
     "saved": "Nota guardada.",
     "saveFailed": "La nota no se ha guardado. Vuelve a intentarlo.",
-    "back": "Todas las notas",
     "delete": "Borrar la nota",
     "deleteQuestion": "¿Borrar esta nota para siempre?",
     "deleteForGood": "Borrarla",

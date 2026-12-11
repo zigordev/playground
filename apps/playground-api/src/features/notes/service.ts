@@ -1,6 +1,6 @@
 import { decodeCursor, notFound, type Page, pageOf, parseSort } from '@zigordev/api';
 import type { NoteRow, NotesRepository, Reach } from './repository.ts';
-import type { CreateNote, ListNotes, Note, UpdateNote } from './schemas.ts';
+import type { CreateNote, ListNotes, Note, NoteCounts, UpdateNote } from './schemas.ts';
 
 function toNote(row: NoteRow): Note {
   return {
@@ -37,6 +37,10 @@ export function notesService(repository: NotesRepository) {
         note.id,
       ]);
       return page;
+    },
+    async counts(reach: Reach): Promise<NoteCounts> {
+      const counts = await repository.counts(reach);
+      return { open: counts.open, done: counts.done };
     },
     async get(noteId: string, reach: Reach): Promise<Note> {
       const row = await repository.find(noteId, reach);

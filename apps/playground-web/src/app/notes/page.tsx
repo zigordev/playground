@@ -1,6 +1,17 @@
-import { Alert, Button, LinkButton, TextField } from '@zigordev/ui';
+import {
+  Alert,
+  Button,
+  Card,
+  LinkButton,
+  Pill,
+  Segment,
+  SegmentedControl,
+  TextField,
+  Tile,
+  Tiles,
+} from '@zigordev/ui';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import { getNextAuth } from '../../lib/auth.ts';
 import { getLogger } from '../../lib/logger.ts';
 import { hrefOf, type NotesSearch, queryOf, viewOf } from '../../lib/notes.ts';
@@ -25,11 +36,22 @@ async function pageOf(query: ReturnType<typeof queryOf>) {
   }
 }
 
+async function countsOf() {
+  try {
+    const { data } = await (await notesApi()).GET('/api/v1/notes/counts');
+    return data;
+  } catch (error) {
+    getLogger().warn({ event: 'api.unreachable', error });
+    return undefined;
+  }
+}
+
 export default async function Notes({ searchParams }: NotesProps) {
   const view = viewOf(await searchParams);
   await getNextAuth().requireUser(hrefOf(view));
   const t = await getTranslations('notes');
-  const page = await pageOf(queryOf(view));
+  const format = await getFormatter();
+  const [page, counts] = await Promise.all([pageOf(queryOf(view)), countsOf()]);
   const filters = [
     { status: undefined, label: t('allNotes') },
     { status: 'open' as const, label: t('openNotes') },
@@ -39,6 +61,13 @@ export default async function Notes({ searchParams }: NotesProps) {
     <>
       <LiveNotes />
       <h1>{t('title')}</h1>
+      {counts === undefined ? null : (
+        <Tiles>
+          <Tile label={t('countAll')} value={format.number(counts.open + counts.done)} />
+          <Tile label={t('countOpen')} value={format.number(counts.open)} />
+          <Tile label={t('countDone')} value={format.number(counts.done)} />
+        </Tiles>
+      )}
       <div className={styles.actions}>
         <LinkButton render={<Link href="/notes/new" />}>{t('new')}</LinkButton>
       </div>
@@ -59,20 +88,17 @@ export default async function Notes({ searchParams }: NotesProps) {
           </Button>
         </form>
       </search>
-      <nav aria-label={t('filterLabel')} className={styles.actions}>
+      <SegmentedControl label={t('filterLabel')}>
         {filters.map(({ status, label }) => (
-          <LinkButton
+          <Segment
             key={label}
+            current={view.status === status}
             render={<Link href={hrefOf({ status, q: view.q })} />}
-            variant={view.status === status ? 'soft' : 'ghost'}
-            tone="neutral"
-            size="sm"
-            aria-current={view.status === status ? 'page' : undefined}
           >
             {label}
-          </LinkButton>
+          </Segment>
         ))}
-      </nav>
+      </SegmentedControl>
       {page === undefined ? (
         <Alert tone="danger">{t('loadFailed')}</Alert>
       ) : page.items.length === 0 ? (
@@ -80,15 +106,18 @@ export default async function Notes({ searchParams }: NotesProps) {
       ) : (
         <ul className={notes.list}>
           {page.items.map((note) => (
-            <li key={note.id} className={notes.item}>
-              <LinkButton
-                render={<Link href={`/notes/${note.id}`} />}
-                variant="ghost"
-                tone="neutral"
-              >
-                {note.title}
-              </LinkButton>
-              <span className={notes.status}>{note.status === 'done' ? t('done') : t('open')}</span>
+            <li key={note.id}>
+              <Card
+                label={format.dateTime(new Date(note.createdAt), { dateStyle: 'medium' })}
+                title={<Link href={`/notes/${note.id}`}>{note.title}</Link>}
+                end={
+                  note.status === 'done' ? (
+                    <Pill tone="success">{t('done')}</Pill>
+                  ) : (
+                    <Pill>{t('open')}</Pill>
+                  )
+                }
+              />
             </li>
           ))}
         </ul>

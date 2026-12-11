@@ -1,12 +1,35 @@
 {
   "app": {
     "name": "Playground",
-    "home": "Playground, the start page"
+    "home": "Playground, the start page",
+    "skipToContent": "Skip to content"
   },
   "language": {
     "label": "Language",
     "en": "English",
     "es": "Español"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "notes": "Notes",
+    "account": "Account",
+    "breadcrumbs": "Breadcrumb"
+  },
+  "palette": {
+    "label": "Search",
+    "placeholder": "Search places and actions",
+    "empty": "Nothing matches",
+    "close": "Close",
+    "places": "Go to"
+  },
+  "accountMenu": {
+    "label": "Your account, {name}",
+    "appearance": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "settings": "Account settings"
   },
   "home": {
     "title": "Playground",
@@ -75,6 +98,19 @@
     "deleteAsked": "Check your inbox: a link there deletes your account.",
     "deleteFailed": "The request failed."
   },
+  "push": {
+    "channel": "Notes",
+    "turnOn": "Turn on notifications",
+    "on": "Notifications are on for this phone.",
+    "denied": "Notifications are off in this phone's settings.",
+    "unavailable": "This build of the app cannot receive notifications.",
+    "failed": "Notifications could not be turned on. Try again.",
+    "test": "Send a test notification",
+    "testSent": "Sent. It reaches each of your phones within a few seconds.",
+    "testWait": "Wait a minute before the next test.",
+    "testNone": "This phone no longer receives notifications. Turn them on again.",
+    "testFailed": "The test could not be sent. Try again."
+  },
   "fields": {
     "required": "Fill this in.",
     "email": "Enter an email address, such as ada@example.com.",
@@ -101,6 +137,9 @@
     "allNotes": "All",
     "openNotes": "Open",
     "doneNotes": "Done",
+    "countAll": "All notes",
+    "countOpen": "Open",
+    "countDone": "Done",
     "open": "Open",
     "done": "Done",
     "markDone": "Done",
@@ -114,7 +153,6 @@
     "save": "Save note",
     "saved": "Note saved.",
     "saveFailed": "The note was not saved. Try again.",
-    "back": "All notes",
     "delete": "Delete note",
     "deleteQuestion": "Delete this note for good?",
     "deleteForGood": "Delete it",
