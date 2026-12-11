@@ -1,0 +1,88 @@
+import { type ApiPlugin, limitEachCaller, notFound, problemResponses } from '@zigordev/api';
+import type { AuthMethod } from '@zigordev/auth';
+import type { Flags } from '@zigordev/flags';
+import type { FastifyRequest } from 'fastify';
+import { type LabAccess, type LabSettings, labAccessOf } from './access.ts';
+import { flagsOf } from './flags.ts';
+import { labFlagsSchema, labLimitedSchema, labSchema } from './schemas.ts';
+
+export interface LabOptions {
+  readonly settings: LabSettings;
+  readonly signIn: readonly AuthMethod[];
+  readonly flags: Flags['client'];
+  readonly flagsFile: string;
+}
+
+interface Visitor {
+  readonly id: string;
+  readonly access: LabAccess;
+}
+
+export const limitedPerMinute = 3;
+
+export const lab: ApiPlugin<LabOptions> = async (app, options) => {
+  const accessOf = labAccessOf(options.settings);
+  const tags = ['lab'];
+
+  function visitorOf(request: FastifyRequest): Visitor {
+    const user = request.user;
+    const access = accessOf(user);
+    if (!user || access === undefined) {
+      throw notFound('lab.not_found', 'There is no lab here.');
+    }
+    return { id: user.id, access };
+  }
+
+  app.addHook('preHandler', async (request) => {
+    visitorOf(request);
+  });
+
+  app.get(
+    '',
+    {
+      schema: {
+        summary: 'Open the lab',
+        description:
+          "Says whether the lab is yours, and why: open to every verified account on the laptop, or kept for the owner's account. Anyone else gets 404, as if there were no lab.",
+        tags,
+        operationId: 'openLab',
+        response: { 200: labSchema, ...problemResponses(401, 404) },
+      },
+    },
+    async (request) => ({ access: visitorOf(request).access, signIn: [...options.signIn] })
+  );
+
+  app.get(
+    '/flags',
+    {
+      schema: {
+        summary: 'Say what each flag answers you',
+        description:
+          "Lists every flag in the API's flags file, sorted by name, with what it answers the person who asks and the day by which it must be gone.",
+        tags,
+        operationId: 'listLabFlags',
+        response: { 200: labFlagsSchema, ...problemResponses(401, 404) },
+      },
+    },
+    async (request) => ({
+      flags: await flagsOf(options.flags, options.flagsFile, {
+        targetingKey: visitorOf(request).id,
+      }),
+    })
+  );
+
+  app.get(
+    '/limited',
+    {
+      preHandler: limitEachCaller(app, { max: limitedPerMinute, windowMs: 60_000 }),
+      schema: {
+        summary: 'Count a request against a small rate limit',
+        description: `Answers ${limitedPerMinute} times a minute for each person, and 429 with Retry-After after that, so the lab can show a refusal.`,
+        tags,
+        operationId: 'tryLabRateLimit',
+        response: { 200: labLimitedSchema, ...problemResponses(401, 404, 429) },
+      },
+    },
+    async () => ({ answeredAt: new Date().toISOString() })
+  );
+};

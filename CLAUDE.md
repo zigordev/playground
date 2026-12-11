@@ -35,6 +35,7 @@ The test product of the zigordev platform: an API on its own PostgreSQL and a we
 
 - A merge to `main` deploys. A change that should not be live yet ships behind a flag with a removal date.
 - The repo keeps the template's shape. A new slice of the template arrives as one pull request that copies it in, and a change that the template should have too goes to toolkit first.
+- The lab at `/lab` is the playground's own, and the template never gets lab code (record 0002). Its code sits in the API's `src/features/lab/` and the web app's `src/app/lab/` and `src/lib/lab.ts`. A refresh from the template keeps the lab's lines in the template's files: the wiring in the API's `src/config.ts` and `src/app.ts` and the web app's `src/app/layout.tsx`, the tests that list every setting, route and page, the compose files and the texts. In production it opens only to the owner's verified account, and a card that fires an alert uses the real rule, unchanged.
 - A new secret is a new line `NAME=` in `.env.production.example`, and its value is the owner's to store in Parameter Store before the merge that needs it.
 - The PostgreSQL of this product listens on `127.0.0.1:5434` on the laptop, so that it does not meet the template's on 5433.
 - Browser monitoring sends from every page to `/rum`, which platform routes to Alloy's Faro receiver. A new interaction joins `apps/playground-web/src/lib/interactions.ts` in the pull request that records it.

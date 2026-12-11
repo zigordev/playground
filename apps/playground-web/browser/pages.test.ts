@@ -77,6 +77,7 @@ const visits: readonly Visit[] = [
   { path: '/notes', signedIn: true, status: 200 },
   { path: '/notes/new', signedIn: true, status: 200 },
   { path: `/notes/${note.id}`, signedIn: true, status: 200 },
+  { path: '/lab', signedIn: true, status: 200 },
   { path: '/no-such-page', signedIn: false, status: 404 },
 ];
 
@@ -84,6 +85,7 @@ const locales = ['en', 'es'] as const;
 const schemes = ['light', 'dark'] as const;
 
 const live = { holdOpen: false, streams: new Set<ServerResponse>() };
+const limited = { max: 3, calls: 0 };
 let listed = [note];
 
 let api: Server;
@@ -109,7 +111,39 @@ function standInApi(): Server {
       response.setHeader('set-cookie', `${sessionCookie}=; Path=/; Max-Age=0; HttpOnly`);
       answer(response, { success: true });
     } else if (path === '/health') {
-      answer(response, { status: 'ok' });
+      answer(response, {
+        status: 'ok',
+        version: 'stand-in',
+        components: { database: { status: 'up' } },
+      });
+    } else if (path === '/api/v1/lab') {
+      answer(
+        response,
+        signedIn
+          ? { access: 'open', signIn: ['email', 'passkey', 'google'] }
+          : { code: 'auth.unauthenticated' },
+        signedIn ? 200 : 401
+      );
+    } else if (path === '/api/v1/lab/flags') {
+      answer(response, {
+        flags: [
+          {
+            key: 'friendly-greeting',
+            enabled: true,
+            variant: 'off',
+            value: false,
+            removeBy: '2027-11-30',
+          },
+        ],
+      });
+    } else if (path === '/api/v1/lab/limited') {
+      limited.calls += 1;
+      if (limited.calls > limited.max) {
+        response.setHeader('retry-after', '60');
+        answer(response, { code: 'request.rate_limited' }, 429);
+      } else {
+        answer(response, { answeredAt: '2026-12-11T12:00:00.000Z' });
+      }
     } else if (path === '/api/v1/notes' && request.method === 'POST') {
       answer(response, created, 201);
     } else if (path === '/api/v1/live') {
@@ -462,6 +496,36 @@ describe('the notes', () => {
       await page.waitForURL(`${base}/notes/${created.id}`);
 
       expect(await page.getByRole('heading', { level: 1 }).textContent()).toBe('Bake bread');
+      expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+});
+
+describe('the lab', () => {
+  it('sends five requests through the proxy and shows the two over the limit refused, under the policy', async () => {
+    const context = await watchedContext({ locale: 'en' });
+    await context.addCookies([{ name: sessionCookie, value: 'stand-in', url: base }]);
+    const page = await context.newPage();
+    limited.calls = 0;
+    try {
+      await page.goto(`${base}/lab`, { waitUntil: 'networkidle' });
+
+      const t = textsIn('en');
+      await page.getByRole('button', { name: t('lab.rateLimit.send', { count: 5 }) }).click();
+      const results = page.getByRole('list', { name: t('lab.rateLimit.results') });
+      await results.waitFor();
+
+      expect(limited.calls).toBe(5);
+      expect(await results.getByText(t('lab.rateLimit.answered')).count()).toBe(3);
+      expect(await results.getByText(t('lab.rateLimit.refused', { seconds: 60 })).count()).toBe(2);
+      expect(
+        await page
+          .getByRole('navigation', { name: t('nav.label') })
+          .getByRole('link', { name: t('nav.lab') })
+          .getAttribute('aria-current')
+      ).toBe('page');
       expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
     } finally {
       await context.close();

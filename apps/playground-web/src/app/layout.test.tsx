@@ -7,6 +7,8 @@ import { generateMetadata } from './layout.tsx';
 const request = vi.hoisted(() => ({
   mode: undefined as string | undefined,
   user: null as { readonly name: string; readonly email: string } | null,
+  lab: undefined as { readonly access: 'open' | 'owner'; readonly signIn: string[] } | undefined,
+  labAsked: 0,
 }));
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/notes', useRouter: () => ({}) }));
@@ -19,6 +21,12 @@ vi.mock('next/headers', () => ({
   }),
 }));
 vi.mock('../lib/auth.ts', () => ({ signedInUser: async () => request.user }));
+vi.mock('../lib/lab.ts', () => ({
+  labOf: async () => {
+    request.labAsked += 1;
+    return request.lab;
+  },
+}));
 
 beforeEach(() => {
   vi.stubEnv('OTEL_SERVICE_NAME', 'playground-web');
@@ -28,6 +36,8 @@ beforeEach(() => {
 afterEach(() => {
   request.mode = undefined;
   request.user = null;
+  request.lab = undefined;
+  request.labAsked = 0;
   vi.unstubAllEnvs();
   vi.resetModules();
 });
@@ -109,6 +119,30 @@ describe('the root layout', () => {
     expect(selector).toBeLessThan(html.indexOf('class="ds-account-menu__trigger"'));
     expect(html).not.toContain('ada@example.com');
     expect(html).not.toContain('role="menu"');
+  });
+
+  it('shows the lab among the places only to a person the API lets in', async () => {
+    const t = textsIn('en');
+    const lab = `<span class="ds-app-nav__label">${asHtml(t('nav.lab'))}</span>`;
+    request.user = { name: 'Grace Hopper', email: 'grace@example.com' };
+
+    const kept = await layout('page');
+    request.lab = { access: 'owner', signIn: ['email'] };
+    const open = await layout('page');
+
+    expect(kept).not.toContain('href="/lab"');
+    expect(kept).not.toContain(lab);
+    expect(open).toContain('<a class="ds-app-nav__link" href="/lab">');
+    expect(open).toContain(lab);
+  });
+
+  it('never asks the API about the lab for a visitor without a session', async () => {
+    request.lab = { access: 'open', signIn: ['email'] };
+
+    const html = await layout('page');
+
+    expect(request.labAsked).toBe(0);
+    expect(html).not.toContain('href="/lab"');
   });
 
   it('draws the page in the mode the person chose, and in the system setting otherwise', async () => {

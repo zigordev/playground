@@ -28,7 +28,7 @@ Its product name is `playground`, so its apps are `playground-api` and `playgrou
 It has two jobs.
 
 - **It proves the platform.** It is the product of step 3.9 of the Build plan: a version deployed from a merge with no manual step, a broken version that rolls itself back, and a host destroyed and rebuilt that serves it again within an hour. After that, every new version of toolkit reaches it through Renovate, as it reaches every product.
-- **It is the owner's place to try the platform's pieces together**, through pull requests like any other change.
+- **It is the owner's place to try the platform's pieces together**, through pull requests like any other change, and through [its lab](#the-lab) at `/lab`.
 
 [Record 0001](docs/adr/0001-the-playground-is-the-platforms-public-test-product.md) holds the decision.
 
@@ -141,6 +141,8 @@ The API's dev process sends to the agent's port on this Mac, `127.0.0.1:4318`. T
 | `AUTH_SECRET`, `AUTH_URL`                            | The API          | Sign-in's secret of at least 32 characters, and the origin browsers use              | Sign-in is off: no `/api/auth/*`, only API keys |
 | `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | The API          | A Google OAuth client, to offer Google                                               | Sign-in offers email and passkeys only          |
 | `KAFKA_BROKERS`, `KAFKA_USERNAME`, `KAFKA_PASSWORD`  | The API          | The broker as `host:port`, and the API's Kafka user and password. All three, or none | Kafka is off, and sign-in cannot be turned on   |
+| `LAB_OPEN`                                           | The API          | `true` opens the lab to every verified account, as on the laptop                     | `false`: the lab opens to `LAB_OWNER_EMAIL`     |
+| `LAB_OWNER_EMAIL`                                    | The API          | The address of the one account the lab opens to. The API stops if it is no address   | The lab opens to nobody, unless `LAB_OPEN`      |
 | `DATABASE_ADMIN_URL`                                 | The job          | The superuser's address, to make the app's role and database                         | The job only migrates                           |
 | `API_URL`                                            | The web          | Where the web app's server reaches the API                                           | The app does not start                          |
 | `RUM_URL`                                            | The web          | The path on the product's own address where browser monitoring sends, `/rum`         | Browser monitoring is off                       |
@@ -385,6 +387,34 @@ The playground has one flag, `friendly-greeting`, and it is off. `GET /api/v1/he
 Every flag carries a removal date in `metadata.removeBy`. The `flags` rule of `zigordev check` fails `pnpm check` on a flag past its date, so `friendly-greeting` has to go, or its date has to move, by 2027-11-30. The playground removes it with its first real flag.
 
 A test sets a flag by pointing `FLAGS_FILE` at a file of its own, as the API's `app.test.ts` does for the friendly greeting.
+
+## The lab
+
+The lab is the owner's page for trying each capability of the platform in the running product, at `/lab`. Each card triggers one capability for real, or leads to where its result shows. [Record 0002](docs/adr/0002-the-lab-is-the-owners-alone-and-fires-real-alerts.md) holds the decision.
+
+In production the lab opens to one account only: a signed-in person whose verified address is `LAB_OWNER_EMAIL`, which the API reads from Parameter Store. Anyone else gets 404, as if there were no lab, and only that account sees "Lab" in the navigation. An API key never opens it. On the laptop, `LAB_OPEN=true` opens it to every verified account.
+
+| Card                    | What it does                                                                                | Where the result shows                          |
+| ----------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Sign-in                 | Names the ways to sign in that the API offers, and leads to sign-up and the account page    | The emails of sign-up, in the inbox             |
+| Notes with live updates | Leads to the notes, to open in two windows                                                  | A note written in one window shows in the other |
+| Flags                   | Lists each flag of the API's `flags.json`, what it answers the person, and its removal date | The card                                        |
+| Rate limit              | Sends 5 requests at once to a route that answers each person 3 times a minute               | The card: 3 answered, 2 refused with their wait |
+| Health                  | Shows the API's health check, part by part, with the version that runs                      | The card                                        |
+| API documentation       | Opens `/api/v1/docs`                                                                        | The documentation pages                         |
+| Languages               | Every text of the lab exists in English and in Spanish                                      | The language switch in the account menu         |
+
+| Request                   | Answer                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/lab`         | 200 with `access`, `owner` or `open`, and the ways to sign in. 401 without a session, and 404 for anyone else |
+| `GET /api/v1/lab/flags`   | 200 with every flag of `flags.json`: its key, whether it is on, its variant, its value and its removal date   |
+| `GET /api/v1/lab/limited` | 200 with the time of the answer, 3 times a minute for each person, then 429 with `Retry-After`                |
+
+Still to come, each in a pull request of its own: a test email followed as one trace from the API through Kafka to the notifications service, a log line and a metric found by their names in Grafana, browser monitoring's page error and slow page, the App dashboard, the alerts, and the push once the phone app is here. The loud alerts are a burst of failing requests and the outside check failing for a few minutes. The quiet ones are slow requests for 10 minutes, a message set aside as a dead letter, and an email and a push that fail for good. A card that pages the owner's phone warns before it is pressed.
+
+The lab leaves out what would break or cost something shared: backups, restores, deploys, rollbacks, secret rotation, the bill, and any alert that needs a shared piece broken on purpose.
+
+Its code sits apart from the template's, in `apps/playground-api/src/features/lab/`, `apps/playground-web/src/app/lab/` and `apps/playground-web/src/lib/lab.ts`, so a refresh from the template leaves it alone. Three of the template's files wire it in with a few lines each: the API's `src/config.ts` and `src/app.ts`, and the web app's `src/app/layout.tsx`. The template's files that list every setting, route, place or page name it too: `src/config.test.ts` and `src/openapi.test.ts` of the API, and `src/app/layout.test.tsx` and `browser/pages.test.ts` of the web app. So do the compose files, `.env.production.example` and the texts. A refresh keeps the lab's lines in all of them, and writes `openapi.json` and the client again.
 
 ## How each app starts
 

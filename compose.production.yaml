@@ -5,6 +5,7 @@ services:
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=production
       AUTH_SECRET: ${PLAYGROUND_API_AUTH_SECRET:-}
       AUTH_URL: https://playground.zigordev.com
+      LAB_OWNER_EMAIL: ${PLAYGROUND_API_LAB_OWNER_EMAIL:-}
     labels:
       traefik.http.routers.playground-api.rule: Host(`playground.zigordev.com`) && PathPrefix(`/api`)
 

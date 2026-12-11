@@ -10,6 +10,7 @@ import { account } from './features/account/routes.ts';
 import { forgetDevice } from './features/devices/repository.ts';
 import { devices } from './features/devices/routes.ts';
 import { hello } from './features/hello/routes.ts';
+import { lab } from './features/lab/routes.ts';
 import { notes } from './features/notes/routes.ts';
 import { apiKeys } from './plugins/api-keys.ts';
 import { serveLive } from './plugins/live.ts';
@@ -53,6 +54,10 @@ export async function buildApp(options: AppOptions) {
         { name: 'notes', description: 'Notes to list, read, write and delete' },
         { name: 'account', description: 'The person who is signed in' },
         { name: 'devices', description: 'The phones that receive push messages' },
+        {
+          name: 'lab',
+          description: "The owner's lab, where each capability of the platform can be tried",
+        },
       ],
     },
     authenticate: anyOf(apiKeys(config.API_KEYS), (request) => sessions?.(request)),
@@ -109,6 +114,13 @@ export async function buildApp(options: AppOptions) {
     db,
     requestsTopic: topics.requests,
     product: product.displayName,
+  });
+  await app.register(lab, {
+    prefix: '/api/v1/lab',
+    settings: config,
+    signIn: signIn?.methods ?? [],
+    flags: flags.client,
+    flagsFile: config.FLAGS_FILE,
   });
   await app.ready();
   return app;

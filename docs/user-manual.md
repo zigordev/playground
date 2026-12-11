@@ -26,6 +26,22 @@ The playground is a test product, so its users are few: a visitor, a person who 
 
 Someone who tries to sign up with an address that already has an account gets no error on the page. The owner of the address gets an email instead, at most once in ten minutes.
 
+## The owner
+
+The owner's own account also has the lab, where each capability of the platform can be tried for real. On the laptop every verified account has it. Anyone else gets the page for a missing page, and sees no "Lab" in the navigation. [Record 0002](adr/0002-the-lab-is-the-owners-alone-and-fires-real-alerts.md) says why.
+
+| Flow                   | Where                              | What happens                                                                             |
+| ---------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| Open the lab           | `/lab`, or "Lab" in the navigation | The cards, each with where its result shows                                              |
+| Try sign-in            | The card "Sign-in"                 | The ways to sign in that the API offers, with the way to sign-up and to the account page |
+| Watch a live update    | The card "Notes with live updates" | The notes, to open in two windows: a note written in one shows in the other              |
+| Read the flags         | The card "Flags"                   | Each flag of the API, what it answers the owner, and the day by which it must be gone    |
+| Hit the rate limit     | The card "Rate limit"              | 5 requests at once: 3 are answered, and 2 are refused with the seconds to wait           |
+| Check the API's health | The card "Health"                  | The state of the API and of each part it needs, and the version that runs                |
+| Read the API's pages   | The card "API documentation"       | Opens `/api/v1/docs`                                                                     |
+
+The lab's routes, `GET /api/v1/lab`, `GET /api/v1/lab/flags` and `GET /api/v1/lab/limited`, answer the owner's session only. A key gets 404.
+
 ## A caller of the API
 
 A caller signs in with an API key in `Authorization: Bearer <key>`. Each key has scopes: `notes:read` to read, and `notes:write` to change. In production the keys' digests live in the secret `PLAYGROUND_API_KEYS`, which the owner sets. A person who is signed in reaches the same routes with the session's cookie, and only their own notes.

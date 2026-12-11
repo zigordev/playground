@@ -28,6 +28,7 @@ describe('readConfig', () => {
       DATABASE_URL: database,
       API_KEYS: [],
       FLAGS_FILE: fileURLToPath(new URL('../flags.json', import.meta.url)),
+      LAB_OPEN: false,
     });
   });
 
