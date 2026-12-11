@@ -32,7 +32,7 @@ catalog:
   "@zigordev/notifications-events": 1.6.0
   "@zigordev/otel": 1.63.1
   "@zigordev/rum": 1.63.1
-  "@zigordev/stack": 1.14.0
+  "@zigordev/stack": 1.15.0
   "@zigordev/test": 1.63.1
   "@zigordev/ui": 1.63.1
   "drizzle-kit": 0.31.11
