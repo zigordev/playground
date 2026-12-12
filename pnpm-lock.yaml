@@ -277,8 +277,8 @@ catalogs:
       specifier: 1.65.0
       version: 1.65.0
     '@zigordev/ui':
-      specifier: 1.65.0
-      version: 1.65.0
+      specifier: 1.66.0
+      version: 1.66.0
     drizzle-kit:
       specifier: 0.31.11
       version: 0.31.11
@@ -486,7 +486,7 @@ importers:
         version: 1.65.0(supports-color@10.2.2)
       '@zigordev/ui':
         specifier: 'catalog:'
-        version: 1.65.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.66.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 'catalog:'
         version: 16.5.1(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3135,12 +3135,12 @@ packages:
     peerDependencies:
       vitest: ^5.1.0
 
-  '@zigordev/tokens@1.65.0':
-    resolution: {integrity: sha512-9P4jnV5kjeAwLGkwMXZSEN7P9mARs1SpTnZlRZYNVbpV19YHfFHjdaEMtK16c/gl5Kfh58VlSuurxKN3b2E91Q==}
+  '@zigordev/tokens@1.66.0':
+    resolution: {integrity: sha512-6zOFkZDH2SG59KkcrZqaSPnaTkpmCjzTdG6XLkPatZQKKhYzYubjGQ5JJ7uQY1uF1yM0X7FEaXXSwaEtU3vqFA==}
     engines: {node: '>=26'}
 
-  '@zigordev/ui@1.65.0':
-    resolution: {integrity: sha512-1COB8ejp+dXzCdEDGOgRoU0IDefApp+6c+7SHFZlv07lpSOgggKIgvUjhwj9RjtwSoHDtcxxLEZFa7azUSD8rg==}
+  '@zigordev/ui@1.66.0':
+    resolution: {integrity: sha512-+wN+rBHXjCfhymKBKFhH14YjHE7UoZ7BSXC2lfk5GO4kzukLb9OWapGpHXpgTW0R8zEfJIw4iaA/0GibgR0RCg==}
     engines: {node: '>=26'}
     peerDependencies:
       react: ^19.3.0
@@ -7475,12 +7475,12 @@ snapshots:
       - react-native-b4a
       - supports-color
 
-  '@zigordev/tokens@1.65.0': {}
+  '@zigordev/tokens@1.66.0': {}
 
-  '@zigordev/ui@1.65.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@zigordev/ui@1.66.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@zigordev/tokens': 1.65.0
+      '@zigordev/tokens': 1.66.0
       lucide-react: 1.88.0(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

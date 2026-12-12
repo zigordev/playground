@@ -323,7 +323,7 @@ describe('the main navigation', () => {
 });
 
 describe('the account menu', () => {
-  it('turns the page dark and keeps it, switches the language and signs out, under the policy', async () => {
+  it('turns the page dark and keeps it, and signs out, under the policy', async () => {
     const context = await watchedContext({ locale: 'en', colorScheme: 'light' });
     await context.addCookies([{ name: sessionCookie, value: 'stand-in', url: base }]);
     const page = await context.newPage();
@@ -357,16 +357,18 @@ describe('the account menu', () => {
       expect(await page.getAttribute('html', 'data-mode')).toBe('dark');
 
       await page.getByRole('button', { name: label }).click();
-      await page.getByRole('menuitemradio', { name: t('language.es') }).click();
-      await page.waitForFunction(() => document.documentElement.lang === 'es');
-
-      const es = textsIn('es');
-      const spanish = es('accountMenu.label', { name: session.user.name });
-      await page.getByRole('button', { name: spanish }).click();
-      await page.getByRole('menuitem', { name: es('account.signOut') }).click();
+      await menu.waitFor();
+      expect(await menu.getByRole('menuitemradio').allTextContents()).toEqual([
+        t('accountMenu.system'),
+        t('accountMenu.light'),
+        t('accountMenu.dark'),
+      ]);
+      await menu.getByRole('menuitem', { name: t('account.signOut') }).click();
       await page.waitForURL(`${base}/`);
-      await page.getByRole('group', { name: es('language.label') }).waitFor();
-      expect(await page.getByRole('button', { name: spanish }).count()).toBe(0);
+      await page
+        .getByRole('button', { name: `${t('language.label')} ${t('language.en')}` })
+        .waitFor();
+      expect(await page.getByRole('button', { name: label }).count()).toBe(0);
       expect((await context.cookies()).some((c) => c.name === sessionCookie)).toBe(false);
       expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
     } finally {
@@ -510,7 +512,7 @@ describe('the notes list', () => {
   });
 });
 
-describe('the language switch', () => {
+describe('the language selector', () => {
   it('turns the page Spanish for someone signed out, under the policy', async () => {
     const context = await watchedContext({ locale: 'en', colorScheme: 'dark' });
     const page = await context.newPage();
@@ -518,22 +520,76 @@ describe('the language switch', () => {
       await page.goto(`${base}/`, { waitUntil: 'networkidle' });
 
       const t = textsIn('en');
-      const languages = page.getByRole('group', { name: t('language.label') });
+      await page
+        .getByRole('button', { name: `${t('language.label')} ${t('language.en')}` })
+        .click();
+      const menu = page.getByRole('menu', { name: t('language.label') });
+      await menu.waitFor();
+      await page.waitForFunction(() => document.getAnimations().length === 0);
+      const { violations } = await new AxeBuilder({ page }).analyze();
       expect(
-        await languages.getByRole('button', { name: t('language.en') }).getAttribute('aria-pressed')
+        violations.map(
+          (violation) =>
+            `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`
+        )
+      ).toEqual([]);
+      expect(
+        await menu
+          .getByRole('menuitemradio', { name: t('language.en') })
+          .getAttribute('aria-checked')
       ).toBe('true');
 
-      await languages.getByRole('button', { name: t('language.es') }).click();
+      await menu.getByRole('menuitemradio', { name: t('language.es') }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'es');
 
       const es = textsIn('es');
-      const spanish = page.getByRole('group', { name: es('language.label') });
-      expect(
-        await spanish.getByRole('button', { name: es('language.es') }).getAttribute('aria-pressed')
-      ).toBe('true');
+      await page
+        .getByRole('button', { name: `${es('language.label')} ${es('language.es')}` })
+        .waitFor();
       expect(
         (await context.cookies()).find((cookie) => cookie.name === 'playground.locale')?.value
       ).toBe('es');
+      expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('sits in the top bar beside the account menu on a phone, as an icon, and turns the page English', async () => {
+    const context = await watchedContext({
+      locale: 'es',
+      colorScheme: 'light',
+      viewport: { width: 390, height: 844 },
+    });
+    await context.addCookies([{ name: sessionCookie, value: 'stand-in', url: base }]);
+    const page = await context.newPage();
+    try {
+      await page.goto(`${base}/notes`, { waitUntil: 'networkidle' });
+
+      const es = textsIn('es');
+      const selector = page.getByRole('button', {
+        name: `${es('language.label')} ${es('language.es')}`,
+      });
+      const account = page.getByRole('button', {
+        name: es('accountMenu.label', { name: session.user.name }),
+      });
+      const own = await selector.boundingBox();
+      const beside = await account.boundingBox();
+      if (own === null || beside === null) {
+        throw new Error('the top bar lacks the selector or the account menu');
+      }
+      expect(Math.abs(own.y + own.height / 2 - (beside.y + beside.height / 2))).toBeLessThan(1);
+      expect(own.x + own.width).toBeLessThanOrEqual(beside.x);
+      expect(await page.locator('.ds-language-selector__current').isVisible()).toBe(false);
+
+      await selector.click();
+      const menu = page.getByRole('menu', { name: es('language.label') });
+      await menu.getByRole('menuitemradio', { name: es('language.en') }).click();
+      await page.waitForFunction(() => document.documentElement.lang === 'en');
+      const t = textsIn('en');
+      await page
+        .getByRole('button', { name: `${t('language.label')} ${t('language.en')}` })
+        .waitFor();
       expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
     } finally {
       await context.close();

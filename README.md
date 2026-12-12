@@ -329,12 +329,12 @@ Sign up at `http://playground.localhost/sign-up`, or at `http://localhost:3001/s
 
 Every text of the web app exists in English and in Spanish, in `apps/playground-web/messages/en.json` and `messages/es.json`, under the same names. [Web apps](https://github.com/zigordev/toolkit/blob/main/docs/handbook/web-apps.md) explains the whole of it: how a page reads its texts, how a request picks its language, and the check.
 
-- **The language:** the one the person chose with the switch at the top of every page, kept in the cookie `playground.locale`. Without a choice, the browser's `Accept-Language`, and then English. The address stays the same in both languages.
+- **The language:** the one the person chose with the language selector in the top bar of every page, kept in the cookie `playground.locale`. Without a choice, the browser's `Accept-Language`, and then English. The address stays the same in both languages.
 - **The texts in a page:** `getTranslations('signIn')` in a server component, `useTranslations('signIn')` in a component that runs in the browser. The names are typed from `en.json`.
 - **The sign-in pages' problems:** the functions in `src/lib/sign-in.ts` answer with a code, such as `wrong-credentials`, and the page puts it into words in the person's language. Better Auth's own messages are in English, so they never reach the page.
 - **The check:** `pnpm exec zigordev check texts` runs `inlang check` on `apps/playground-web/project.inlang`, and fails on a text missing or empty in one language, short of a variable, or used by no code.
 
-The emails of sign-in pick their language from the browser's `Accept-Language`, not from the switch: the API, which builds them, does not see the web app's cookie.
+The emails of sign-in pick their language from the browser's `Accept-Language`, not from the selector: the API, which builds them, does not see the web app's cookie.
 
 ## The notes pages
 
@@ -362,7 +362,7 @@ A notes page that is open hears at once when one of its notes changes, in anothe
 
 ## The pages and their security
 
-Every page wears the design system, `@zigordev/ui`, and follows the person's light or dark setting. The root layout draws the design system's app shell: a skip link, a top bar with the product's name and the language switch, the main places, Home, Notes and Account, in a bar at the bottom of a phone and in a rail beside the content on a wider screen, and one `<main>`. Ctrl+K or ⌘K, or the search button in the top bar, opens the command palette, which finds the same places and the other language. The notes list follows the product look of every zigordev product: tiles with how many notes are open and done, a segmented filter and a card for each note with its state in a pill. A note's page shows breadcrumbs back to the list. Once signed in, the account menu in the top bar holds the language, light or dark, the account page and sign out. The forms use React Hook Form with the Zod schemas of `apps/playground-web/src/lib/forms.ts`, so a field that fails says why under it, in the person's language. [Web apps](https://github.com/zigordev/toolkit/blob/main/docs/handbook/web-apps.md) explains each part.
+Every page wears the design system, `@zigordev/ui`, and follows the person's light or dark setting. The root layout draws the design system's app shell: a skip link, a top bar with the product's name and the language selector, the main places, Home, Notes and Account, in a bar at the bottom of a phone and in a rail beside the content on a wider screen, and one `<main>`. Ctrl+K or ⌘K, or the search button in the top bar, opens the command palette, which finds the same places and the other language. The notes list follows the product look of every zigordev product: tiles with how many notes are open and done, a segmented filter and a card for each note with its state in a pill. A note's page shows breadcrumbs back to the list. The language selector opens the app's languages, each named in its own language, signed in or not. Once signed in, the account menu beside it holds light or dark, the account page and sign out. The forms use React Hook Form with the Zod schemas of `apps/playground-web/src/lib/forms.ts`, so a field that fails says why under it, in the person's language. [Web apps](https://github.com/zigordev/toolkit/blob/main/docs/handbook/web-apps.md) explains each part.
 
 `apps/playground-web/src/proxy.ts` gives every page a content security policy with a fresh nonce: only scripts and styles that carry it run, from the page's own address, and nothing may show the page in a frame. So every page is rendered per request. The app has its own 404 page and error page, in both languages, because those of Next.js set inline styles.
 

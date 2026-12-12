@@ -22,7 +22,7 @@ The playground is a test product, so its users are few: a visitor, a person who 
 | Choose light or dark     | The account menu in the header | System, Light or Dark, kept in the cookie `playground.mode`. System follows the device's setting                                                                                  |
 | Write a note             | `/notes/new`                   | A title and a text                                                                                                                                                                |
 | Change a note            | `/notes/{noteId}`              | The same form, with the box "Done", and a delete that asks once more. Another person's note answers 404                                                                           |
-| Change the language      | The switch on every page       | English or Spanish, kept in the cookie `playground.locale`. Without a choice, the browser's language, and then English                                                            |
+| Change the language      | The language button at the top | English or Spanish, each named in its own language, kept in the cookie `playground.locale`. Without a choice, the browser's language, and then English                            |
 
 Someone who tries to sign up with an address that already has an account gets no error on the page. The owner of the address gets an email instead, at most once in ten minutes.
 

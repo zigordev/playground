@@ -59,17 +59,16 @@ describe('the root layout', () => {
     );
     expect(html).toContain('<span class="ds-command-palette__keys" aria-hidden="true"></span>');
     expect(html).not.toContain('role="dialog"');
+    expect(html).toMatch(
+      /<button type="button"[^>]* aria-haspopup="menu" aria-expanded="false"[^>]* aria-labelledby="(\S+)label \1current" class="ds-language-selector__trigger">/
+    );
+    expect(html).toContain(`hidden="">${asHtml(t('language.label'))}</span>`);
     expect(html).toContain(
-      `<fieldset aria-label="${asHtml(t('language.label'))}" class="ds-segmented">`
+      `class="ds-language-selector__current" lang="en">${asHtml(t('language.en'))}</span>`
     );
-    expect(html).toMatch(
-      /value="en" lang="en" type="submit" aria-pressed="true" class="ds-segment"/
-    );
-    expect(html).toMatch(
-      /value="es" lang="es" type="submit" aria-pressed="false" class="ds-segment"/
-    );
-    expect(html).toContain(`>${asHtml(t('language.en'))}</button>`);
-    expect(html).toContain(`>${asHtml(t('language.es'))}</button>`);
+    expect(html).not.toContain(asHtml(t('language.es')));
+    expect(html).not.toContain('role="menu"');
+    expect(html).not.toContain('ds-account-menu');
     expect(html).toContain(`<nav aria-label="${asHtml(t('nav.label'))}" class="ds-app-nav">`);
     expect(html).toContain('<a class="ds-app-nav__link" aria-current="page" href="/notes">');
     expect(html).toContain('<a class="ds-app-nav__link" href="/">');
@@ -91,7 +90,7 @@ describe('the root layout', () => {
     );
   });
 
-  it('puts the account menu in place of the language switch for someone signed in', async () => {
+  it('puts the account menu after the language selector for someone signed in', async () => {
     request.user = { name: 'Ada Lovelace', email: 'ada@example.com' };
     const t = textsIn('en');
 
@@ -105,9 +104,9 @@ describe('the root layout', () => {
     expect(html).toContain(
       '<span class="ds-account-menu__avatar" aria-hidden="true" data-initials="AL"></span>'
     );
-    expect(html).not.toContain(
-      `<fieldset aria-label="${asHtml(t('language.label'))}" class="ds-segmented">`
-    );
+    const selector = html.indexOf('class="ds-language-selector__trigger"');
+    expect(selector).toBeGreaterThan(-1);
+    expect(selector).toBeLessThan(html.indexOf('class="ds-account-menu__trigger"'));
     expect(html).not.toContain('ada@example.com');
     expect(html).not.toContain('role="menu"');
   });
@@ -127,11 +126,9 @@ describe('the root layout', () => {
     const html = await layout('página');
 
     expect(html).toMatch(/^<html lang="es" data-mode="system">/);
+    expect(html).toContain(`hidden="">${asHtml(t('language.label'))}</span>`);
     expect(html).toContain(
-      `<fieldset aria-label="${asHtml(t('language.label'))}" class="ds-segmented">`
-    );
-    expect(html).toMatch(
-      /value="es" lang="es" type="submit" aria-pressed="true" class="ds-segment"/
+      `class="ds-language-selector__current" lang="es">${asHtml(t('language.es'))}</span>`
     );
     expect(html).toContain(`aria-label="${asHtml(t('palette.label'))}"`);
     expect(html).toContain(`<nav aria-label="${asHtml(t('nav.label'))}" class="ds-app-nav">`);

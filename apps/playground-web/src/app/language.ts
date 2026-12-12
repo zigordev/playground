@@ -15,7 +15,3 @@ export async function setLanguage(locale: unknown): Promise<void> {
     });
   }
 }
-
-export async function chooseLanguage(form: FormData): Promise<void> {
-  await setLanguage(form.get('locale'));
-}
