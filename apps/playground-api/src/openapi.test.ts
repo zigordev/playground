@@ -18,6 +18,7 @@ describe('the committed OpenAPI file', () => {
     );
 
     expect(operations.sort()).toEqual([
+      'answerLabRun',
       'countNotes',
       'createNote',
       'deleteNote',
@@ -25,12 +26,15 @@ describe('the committed OpenAPI file', () => {
       'getMe',
       'getNote',
       'listLabFlags',
+      'listLabRuns',
       'listNotes',
       'openLab',
       'registerDevice',
       'removeDevice',
       'sendLabEmail',
       'sendTestPush',
+      'startLabRun',
+      'stopLabRun',
       'tryLabRateLimit',
       'updateNote',
     ]);

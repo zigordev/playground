@@ -34,6 +34,16 @@ export async function labFlags() {
   }
 }
 
+export async function labRuns() {
+  try {
+    const { data } = await (await notesApi()).GET('/api/v1/lab/alerts');
+    return data?.runs;
+  } catch (error) {
+    getLogger().warn({ event: 'api.unreachable', error });
+    return undefined;
+  }
+}
+
 export async function apiHealth(): Promise<Health | undefined> {
   try {
     const response = await fetch(new URL('/health', getConfig().API_URL), {

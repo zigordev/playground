@@ -8,8 +8,10 @@ import type { FastifyRequest } from 'fastify';
 import { recipientOf } from '../../plugins/emails.ts';
 import { languageFrom } from '../../plugins/sign-in.ts';
 import { type LabAccess, type LabSettings, labAccessOf } from './access.ts';
+import { labAlerts, selfRequestPath } from './alerts.ts';
 import { labEmailOf, labEmailTemplate, traceIdOf } from './email.ts';
 import { flagsOf } from './flags.ts';
+import { createRuns } from './runs.ts';
 import { labEmailSchema, labFlagsSchema, labLimitedSchema, labSchema } from './schemas.ts';
 
 export interface LabOptions {
@@ -43,8 +45,28 @@ export const lab: ApiPlugin<LabOptions> = async (app, options) => {
     return { user, access };
   }
 
-  app.addHook('preHandler', async (request) => {
-    visitorOf(request);
+  const selfRequest = `${app.prefix}/alerts${selfRequestPath}`;
+  app.addHook('preValidation', async (request) => {
+    if (request.routeOptions.url !== selfRequest) {
+      visitorOf(request);
+    }
+  });
+
+  const runs = createRuns({
+    onStart: (run) =>
+      app.log.info({ event: 'lab.run_started', kind: run.kind, endsAt: run.endsAt.toISOString() }),
+    onEnd: (run, end) =>
+      app.log.info({ event: 'lab.run_ended', kind: run.kind, end, sent: run.sent }),
+    onFailure: (kind, error) => app.log.warn({ event: 'lab.run_failed', kind, error }),
+  });
+  app.addHook('onClose', async () => runs.close());
+  await app.register(labAlerts, {
+    prefix: '/alerts',
+    runs,
+    userOf: (request) => visitorOf(request).user,
+    db: options.db,
+    requestsTopic: options.requestsTopic,
+    product: options.product,
   });
 
   app.get(

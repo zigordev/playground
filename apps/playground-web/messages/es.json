@@ -170,7 +170,9 @@
     "where": {
       "page": "En esta página",
       "inbox": "En tu correo",
-      "grafana": "En Grafana"
+      "grafana": "En Grafana",
+      "phone": "Tu móvil",
+      "alertEmail": "Correo de alertas"
     },
     "signIn": {
       "title": "Inicio de sesión",
@@ -264,6 +266,41 @@
     "slow": {
       "title": "Una página lenta",
       "text": "Esta página esperó {seconds, plural, one {# segundo} other {# segundos}} en el servidor antes de responder, así que tardó en empezar y en mostrarse. La monitorización del navegador envió sus tiempos de carga y sus Web Vitals a Grafana."
+    },
+    "alerts": {
+      "title": "Alertas",
+      "text": "Cada tarjeta dispara una alerta real con su regla real, que ninguna tarjeta cambia. Una alerta ruidosa te avisa en el móvil a través de Grafana IRM, y una silenciosa envía un correo al buzón de alertas. Cada alerta se resuelve sola cuando su regla deja de ver el problema.",
+      "start": "Iniciar",
+      "send": "Enviar",
+      "stop": "Parar",
+      "confirm": "Esto te avisa en el móvil, como lo haría un incidente real. ¿Lo inicias?",
+      "yes": "Sí, avisar a mi móvil",
+      "cancel": "Cancelar",
+      "running": "En marcha hasta las {time}.",
+      "ended": "Terminó a las {time}. Su alerta se resuelve sola.",
+      "sent": "Enviado a las {time}. El correo de la alerta llega en unos 2 minutos.",
+      "refused": "Demasiados inicios. Vuelve a intentarlo en {seconds, plural, one {# segundo} other {# segundos}}.",
+      "failed": "No ha funcionado. Vuelve a intentarlo.",
+      "errors": {
+        "title": "Una aplicación responde con errores",
+        "text": "Durante unos 8 minutos, la API se envía a sí misma una petición cada 10 segundos, y cada una falla con un error del servidor. La alerta salta cuando más del 5 % de las peticiones a la API llevan 5 minutos fallando, unos 8 minutos después del inicio."
+      },
+      "slow": {
+        "title": "Una aplicación va lenta",
+        "text": "Durante unos 15 minutos, la API se envía a sí misma una petición cada 10 segundos, y cada una tarda 1,5 segundos. La alerta salta cuando el 5 % más lento de las peticiones a la API lleva 10 minutos tardando más de 1 segundo, unos 13 minutos después del inicio."
+      },
+      "outside": {
+        "title": "No se puede llegar a una aplicación desde fuera",
+        "text": "Durante 15 minutos, la aplicación web responde 503 a las comprobaciones de salud que Grafana envía desde Fráncfort y Londres cada 5 minutos, mientras los visitantes siguen llegando a todas las páginas. La alerta salta cuando ambos sitios llevan 5 minutos fallando, entre 6 y 12 minutos después del inicio."
+      },
+      "email": {
+        "title": "Un correo falló definitivamente",
+        "text": "Pide al servicio de notificaciones un correo de un remitente que no permite. Lo rechaza al momento sin enviar nada, y la alerta salta en unos 2 minutos."
+      },
+      "deadLetter": {
+        "title": "Un mensaje llegó a un tema de mensajes fallidos",
+        "text": "Envía al servicio de notificaciones un evento de un tipo que no conoce. Su lector lo aparta en el tema de mensajes fallidos, y la alerta salta en unos 2 minutos."
+      }
     }
   }
 }

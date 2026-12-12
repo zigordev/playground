@@ -16,7 +16,9 @@ import { type App, buildApp } from '../../app.ts';
 import { readConfig } from '../../config.ts';
 import { hashKey } from '../../plugins/api-keys.ts';
 import type { NotificationTopics } from '../../plugins/notifications.ts';
-import { labEmailTexts } from './email.ts';
+import { runKeyHeader, runStartsPerMinute } from './alerts.ts';
+import { labEmailTexts, labRefusedSender } from './email.ts';
+import { labUnknownEvent } from './events.ts';
 import { emailsPerMinute, limitedPerMinute } from './routes.ts';
 
 const appUrl = 'http://playground.localhost';
@@ -31,6 +33,7 @@ const topics: NotificationTopics = {
   outcomesGroup: uniqueTopic('playground-api.notification-outcomes'),
 };
 const requested: EmailRequestedEvent[] = [];
+const setAside: { readonly id: string; readonly type: string }[] = [];
 let google: GoogleStandIn;
 let pool: pg.Pool;
 let stopReading: () => Promise<void>;
@@ -58,6 +61,14 @@ beforeAll(async () => {
           requested.push(request);
         },
       }),
+      defineConsumer({
+        group: uniqueTopic('notifications-api.dead-letters'),
+        topics: [deadLetterTopicOf(topics.requests)],
+        events: [labUnknownEvent],
+        handle: async (event) => {
+          setAside.push({ id: event.id, type: event.type });
+        },
+      }),
     ],
   });
   stopReading = () => reader.stop();
@@ -69,10 +80,13 @@ afterAll(async () => {
   await google.close();
 });
 
-async function eventually<T>(what: string, find: () => T | undefined): Promise<T> {
+async function eventually<T>(
+  what: string,
+  find: () => T | undefined | Promise<T | undefined>
+): Promise<T> {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
-    const found = find();
+    const found = await find();
     if (found !== undefined) {
       return found;
     }
@@ -287,5 +301,133 @@ describe('the test email of the lab', () => {
     expect(requested.filter((event) => event.data.to.email === 'dorothy@example.com')).toHaveLength(
       0
     );
+  });
+});
+
+describe('the alert cards of the lab', () => {
+  type RunAnswer = { kind: string; startedAt: string; endsAt: string; sent: number };
+
+  function alerts(
+    method: 'GET' | 'POST' | 'DELETE',
+    path: string,
+    headers: Record<string, string>,
+    app: App = kept.app
+  ) {
+    return app.inject({ method, url: `/api/v1/lab/alerts${path}`, headers });
+  }
+
+  async function runsOf(headers: Record<string, string>): Promise<RunAnswer[]> {
+    return ((await alerts('GET', '', headers)).json() as { runs: RunAnswer[] }).runs;
+  }
+
+  beforeAll(async () => {
+    await kept.app.listen({ port: 0, host: '127.0.0.1' });
+  });
+
+  it('starts a run of failing requests that the API sends to itself, lists it, and stops it', async () => {
+    const grace = await signInAs(owner);
+    expect(await runsOf(grace)).toEqual([]);
+
+    const response = await alerts('POST', '/errors', grace);
+
+    expect(response.statusCode).toBe(202);
+    const run = response.json() as RunAnswer;
+    expect(run).toMatchObject({ kind: 'errors', sent: 0 });
+    expect(Date.parse(run.endsAt) - Date.parse(run.startedAt)).toBe(470_000);
+    const counted = await eventually('a failed request of the run', async () => {
+      const [listed] = await runsOf(grace);
+      return listed !== undefined && listed.sent > 0 ? listed : undefined;
+    });
+    expect(counted).toMatchObject({ kind: 'errors', startedAt: run.startedAt });
+
+    const stopped = await alerts('DELETE', '/errors', grace);
+
+    expect(stopped.statusCode).toBe(204);
+    expect(await runsOf(grace)).toEqual([]);
+  });
+
+  it('starts a run of slow requests, whose first one answers after 1.5 seconds', async () => {
+    const grace = await signInAs(owner);
+    const started = Date.now();
+
+    expect((await alerts('POST', '/slow', grace)).statusCode).toBe(202);
+    await eventually('a slow request of the run', async () => {
+      const [listed] = await runsOf(grace);
+      return listed !== undefined && listed.sent > 0 ? listed : undefined;
+    });
+
+    expect(Date.now() - started).toBeGreaterThanOrEqual(1500);
+    expect((await alerts('DELETE', '/slow', grace)).statusCode).toBe(204);
+  });
+
+  it("answers a run's request only to the run's own key, and anyone else 404 without asking for a session", async () => {
+    expectProblem(
+      await kept.app.inject({ method: 'GET', url: '/api/v1/lab/alerts/errors/request' }),
+      {
+        status: 404,
+        code: 'lab.not_found',
+      }
+    );
+    expectProblem(
+      await kept.app.inject({
+        method: 'GET',
+        url: '/api/v1/lab/alerts/slow/request',
+        headers: { [runKeyHeader]: 'a-key-the-lab-never-gave' },
+      }),
+      { status: 404, code: 'lab.not_found' }
+    );
+  });
+
+  it('asks the notifications service for an email from a sender it refuses', async () => {
+    const grace = await signInAs(owner);
+    const before = requested.length;
+
+    expect((await alerts('POST', '/email', grace)).statusCode).toBe(202);
+    const request = await eventually('the refused email', () =>
+      requested.slice(before).find((event) => event.data.from?.email === labRefusedSender)
+    );
+
+    expect(request.data.to.email.toLowerCase()).toBe(owner.toLowerCase());
+    expect(request.data.tags).toMatchObject({ template: 'lab-refused-email' });
+  });
+
+  it('sends an event the notifications service does not know, which its reader sets aside', async () => {
+    const grace = await signInAs(owner);
+    const before = setAside.length;
+
+    expect((await alerts('POST', '/dead-letter', grace)).statusCode).toBe(202);
+    const event = await eventually('the event set aside', () => setAside.slice(before).at(0));
+
+    expect(event.type).toBe(labUnknownEvent.type);
+  });
+
+  it(`lets each person start ${runStartsPerMinute} runs a minute, then answers 429`, async () => {
+    const katherine = await signInAs('katherine.j@example.com');
+    const answers = [];
+    for (let call = 0; call <= runStartsPerMinute; call += 1) {
+      answers.push((await alerts('POST', '/errors', katherine, open.app)).statusCode);
+    }
+
+    expect(answers).toEqual([...Array(runStartsPerMinute).fill(202), 429]);
+    expect((await alerts('DELETE', '/errors', katherine, open.app)).statusCode).toBe(204);
+  });
+
+  it('answers a kind it does not know with 400 to the owner, and 404 to a stranger', async () => {
+    const grace = await signInAs(owner);
+    const stranger = await signInAs('annie@example.com');
+
+    expectProblem(await alerts('POST', '/outage', grace), {
+      status: 400,
+      code: 'request.invalid',
+    });
+    for (const [method, path] of [
+      ['GET', ''],
+      ['POST', '/errors'],
+      ['DELETE', '/errors'],
+      ['POST', '/outage'],
+    ] as const) {
+      expectProblem(await alerts(method, path, stranger), { status: 404, code: 'lab.not_found' });
+    }
+    expect(await runsOf(grace)).toEqual([]);
   });
 });
