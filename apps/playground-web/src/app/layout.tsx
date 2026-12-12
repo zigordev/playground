@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { timeZone } from '../i18n/locales.ts';
 import { signedInUser } from '../lib/auth.ts';
 import { environmentOf, getConfig } from '../lib/config.ts';
+import { labOf } from '../lib/lab.ts';
 import { modeCookie, modeFrom } from '../lib/mode.ts';
 import { Account } from './account-menu.client.tsx';
 import { Languages } from './language-selector.client.tsx';
@@ -38,11 +39,13 @@ export default async function RootLayout({ children }: { readonly children: Reac
   const account = await getTranslations('account');
   const mode = modeFrom((await cookies()).get(modeCookie)?.value);
   const user = await signedInUser();
+  const lab = user === null ? undefined : await labOf();
   const languages = { en: language('en'), es: language('es') };
   const places = [
     { href: '/', label: nav('home'), icon: 'house' },
     { href: '/notes', label: nav('notes'), icon: 'notebook-pen' },
     { href: '/account', label: nav('account'), icon: 'circle-user' },
+    ...(lab === undefined ? [] : [{ href: '/lab', label: nav('lab'), icon: 'settings' } as const]),
   ] satisfies Place[];
   const config = getConfig();
   return (

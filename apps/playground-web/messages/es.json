@@ -14,6 +14,7 @@
     "home": "Inicio",
     "notes": "Notas",
     "account": "Cuenta",
+    "lab": "Laboratorio",
     "breadcrumbs": "Ruta de navegación"
   },
   "palette": {
@@ -158,5 +159,75 @@
     "deleteForGood": "Borrarla",
     "keep": "Conservarla",
     "deleteFailed": "La nota no se ha borrado. Vuelve a intentarlo."
+  },
+  "lab": {
+    "title": "Laboratorio",
+    "introOwner": "Prueba aquí cada capacidad de la plataforma, con tu propia cuenta. Cada tarjeta dice dónde se ve su resultado.",
+    "introOpen": "Prueba aquí cada capacidad de la plataforma. En el portátil, el laboratorio está abierto a toda cuenta verificada. Cada tarjeta dice dónde se ve su resultado.",
+    "template": "Lo que la plantilla da a cada producto",
+    "where": {
+      "page": "En esta página",
+      "inbox": "En tu correo"
+    },
+    "signIn": {
+      "title": "Inicio de sesión",
+      "text": "En una ventana privada, crea una cuenta con una contraseña y confirma la dirección desde el correo. Después añade una llave de acceso o el doble factor en la página de tu cuenta. Esta API te deja entrar con {methods}.",
+      "methods": {
+        "email": "una contraseña",
+        "passkey": "una llave de acceso",
+        "google": "Google"
+      },
+      "signUp": "Crear una cuenta",
+      "account": "Tu cuenta"
+    },
+    "live": {
+      "title": "Notas en directo",
+      "text": "Abre tus notas en dos ventanas y escribe una nota en una de ellas. Aparece al momento en la otra, a través del flujo de la API.",
+      "open": "Abrir tus notas"
+    },
+    "flags": {
+      "title": "Interruptores",
+      "text": "Lo que te responde cada interruptor, y el día en que debe desaparecer. Un interruptor cambia en el flags.json de la API, y llega a producción con el siguiente despliegue.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "removeBy": "Quitar antes del {date, date, medium}",
+      "none": "La API no tiene interruptores.",
+      "failed": "La API no ha listado sus interruptores."
+    },
+    "rateLimit": {
+      "title": "Límite de peticiones",
+      "text": "Cada persona puede llamar a la ruta limitada del laboratorio {max} veces por minuto. Envía {count} peticiones a la vez, y verás rechazadas las que pasan del límite.",
+      "send": "Enviar {count} peticiones a la vez",
+      "results": "Las respuestas",
+      "answered": "Respondida",
+      "refused": "Rechazada: inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}",
+      "failed": "Falló con {status}",
+      "unreachable": "Sin respuesta"
+    },
+    "health": {
+      "title": "Salud",
+      "text": "La comprobación de salud de la API, parte por parte, tal como la leen las comprobaciones de la plataforma.",
+      "version": "Versión {version}",
+      "status": {
+        "ok": "Sana",
+        "degraded": "Degradada",
+        "error": "Fallando"
+      },
+      "part": {
+        "up": "Funciona",
+        "down": "Caída",
+        "unknown": "Desconocida"
+      },
+      "failed": "La comprobación de salud de la API no ha respondido."
+    },
+    "docs": {
+      "title": "Documentación de la API",
+      "text": "Cada ruta de la API, con lo que recibe y lo que responde, a partir de su openapi.json.",
+      "open": "Abrir la documentación"
+    },
+    "languages": {
+      "title": "Idiomas",
+      "text": "Cada texto de aquí existe en inglés y en español. Cambia el idioma en el menú de tu cuenta, arriba."
+    }
   }
 }

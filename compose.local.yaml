@@ -9,6 +9,7 @@ services:
       AUTH_SECRET: local-only-sign-in-secret-of-the-playground-api
       AUTH_URL: http://playground.localhost
       KAFKA_PASSWORD: local-only-playground-api
+      LAB_OPEN: "true"
     labels:
       traefik.http.routers.playground-api.rule: Host(`playground.localhost`) && PathPrefix(`/api`)
 

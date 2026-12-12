@@ -24,10 +24,13 @@ describe('the committed OpenAPI file', () => {
       'getHello',
       'getMe',
       'getNote',
+      'listLabFlags',
       'listNotes',
+      'openLab',
       'registerDevice',
       'removeDevice',
       'sendTestPush',
+      'tryLabRateLimit',
       'updateNote',
     ]);
   });

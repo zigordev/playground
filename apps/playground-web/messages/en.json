@@ -14,6 +14,7 @@
     "home": "Home",
     "notes": "Notes",
     "account": "Account",
+    "lab": "Lab",
     "breadcrumbs": "Breadcrumb"
   },
   "palette": {
@@ -158,5 +159,75 @@
     "deleteForGood": "Delete it",
     "keep": "Keep it",
     "deleteFailed": "The note was not deleted. Try again."
+  },
+  "lab": {
+    "title": "Lab",
+    "introOwner": "Try each capability of the platform here, with your own account. Each card says where its result shows.",
+    "introOpen": "Try each capability of the platform here. On the laptop the lab is open to every verified account. Each card says where its result shows.",
+    "template": "What the template gives every product",
+    "where": {
+      "page": "On this page",
+      "inbox": "In your inbox"
+    },
+    "signIn": {
+      "title": "Sign-in",
+      "text": "In a private window, sign up with a password and confirm the address from the email. Then add a passkey or two-factor on your account page. This API lets you sign in with {methods}.",
+      "methods": {
+        "email": "a password",
+        "passkey": "a passkey",
+        "google": "Google"
+      },
+      "signUp": "Sign-up page",
+      "account": "Your account"
+    },
+    "live": {
+      "title": "Notes with live updates",
+      "text": "Open your notes in two windows and write a note in one. It appears in the other at once, through the API's stream.",
+      "open": "Open your notes"
+    },
+    "flags": {
+      "title": "Flags",
+      "text": "What each flag answers you, and the day by which it must be gone. A flag changes in the API's flags.json, and reaches production with the next deploy.",
+      "on": "On",
+      "off": "Off",
+      "removeBy": "Remove by {date, date, medium}",
+      "none": "The API has no flags.",
+      "failed": "The API did not list its flags."
+    },
+    "rateLimit": {
+      "title": "Rate limit",
+      "text": "Each person may call the lab's limited route {max} times a minute. Send {count} requests at once, and see the ones over the limit refused.",
+      "send": "Send {count} requests at once",
+      "results": "The answers",
+      "answered": "Answered",
+      "refused": "Refused: try again in {seconds, plural, one {# second} other {# seconds}}",
+      "failed": "Failed with {status}",
+      "unreachable": "No answer"
+    },
+    "health": {
+      "title": "Health",
+      "text": "The API's health check, part by part, as the platform's checks read it.",
+      "version": "Version {version}",
+      "status": {
+        "ok": "Healthy",
+        "degraded": "Degraded",
+        "error": "Failing"
+      },
+      "part": {
+        "up": "Up",
+        "down": "Down",
+        "unknown": "Unknown"
+      },
+      "failed": "The API's health check did not answer."
+    },
+    "docs": {
+      "title": "API documentation",
+      "text": "Every route of the API, with what it takes and what it answers, from its openapi.json.",
+      "open": "Open the documentation"
+    },
+    "languages": {
+      "title": "Languages",
+      "text": "Every text here exists in English and in Spanish. Switch the language in your account menu, at the top."
+    }
   }
 }

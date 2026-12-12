@@ -11,3 +11,4 @@ To add one, use the `write-decision-record` skill, or copy [its template](../../
 | #                                                                   | Decision                                             | Date       | Status   |
 | ------------------------------------------------------------------- | ---------------------------------------------------- | ---------- | -------- |
 | [0001](0001-the-playground-is-the-platforms-public-test-product.md) | The playground is the platform's public test product | 2026-11-24 | accepted |
+| [0002](0002-the-lab-is-the-owners-alone-and-fires-real-alerts.md)   | The lab is the owner's alone and fires real alerts   | 2026-12-11 | accepted |

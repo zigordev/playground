@@ -4,6 +4,7 @@ import { type Env, loadConfig } from '@zigordev/config';
 import { type KafkaConnection, kafkaSettings } from '@zigordev/events';
 import { flagsSettings } from '@zigordev/flags';
 import * as z from 'zod';
+import { labSettings } from './features/lab/access.ts';
 import { apiKeysSchema } from './plugins/api-keys.ts';
 
 const service = {
@@ -87,6 +88,7 @@ const schema = z
     ...service,
     ...signIn,
     ...kafka,
+    ...labSettings,
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     HOST: z.string().min(1).default('0.0.0.0'),
     FLAGS_FILE: flagsSettings.FLAGS_FILE.default(

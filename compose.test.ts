@@ -414,6 +414,23 @@ describe('playground-api and sign-in', () => {
   });
 });
 
+describe('playground-api and the lab', () => {
+  const api = 'playground-api';
+  const development = parseEnv(readFileSync(`${folder}apps/${api}/.env.development`, 'utf8'));
+
+  it('opens the lab to every verified account on the laptop', () => {
+    expect(laptop.services[api]?.environment?.LAB_OPEN).toBe('true');
+    expect(development.LAB_OPEN).toBe('true');
+  });
+
+  it("keeps the lab for the owner's address in production, from Parameter Store", () => {
+    expect(production.services[api]?.environment?.LAB_OWNER_EMAIL).toBe('');
+    expect(production.services[api]?.environment?.LAB_OPEN).toBeUndefined();
+    expect(everywhere.services[api]?.environment?.LAB_OPEN).toBeUndefined();
+    expect(everywhere.services[api]?.environment?.LAB_OWNER_EMAIL).toBeUndefined();
+  });
+});
+
 describe('playground-web and browser monitoring', () => {
   it("sends what Faro measures to /rum on the product's own address, which platform routes to Alloy's receiver", () => {
     expect(everywhere.services['playground-web']?.environment?.RUM_URL).toBe('/rum');
@@ -431,6 +448,7 @@ describe('the secrets of production', () => {
       'PLAYGROUND_API_AUTH_SECRET',
       'PLAYGROUND_API_DATABASE_PASSWORD',
       'PLAYGROUND_API_KEYS',
+      'PLAYGROUND_API_LAB_OWNER_EMAIL',
       'POSTGRES_PASSWORD',
     ]);
     expect(Object.values(example).every((value) => value === '')).toBe(true);
