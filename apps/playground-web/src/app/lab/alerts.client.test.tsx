@@ -14,12 +14,10 @@ vi.mock('./outage-actions.ts', () => ({ startOutage: outage.start, stopOutage: o
 
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 });
 
 const t = textsIn('en');
-const startedAt = '2026-12-12T10:00:00.000Z';
-const endsAt = '2026-12-12T10:07:50.000Z';
 
 function answer(status: number, data?: unknown, retryAfter?: number) {
   return {
@@ -40,12 +38,12 @@ function clock(iso: string, locale = 'en'): string {
   }).format(new Date(iso));
 }
 
-function inAnHour(): string {
-  return new Date(Date.now() + 3_600_000).toISOString();
+function inMinutes(minutes: number): string {
+  return new Date(Date.now() + minutes * 60_000).toISOString();
 }
 
-function run(kind: string, ends = endsAt) {
-  return { kind, startedAt, endsAt: ends, sent: 0 };
+function run(kind: string, minutes: number) {
+  return { kind, startedAt: inMinutes(0), endsAt: inMinutes(minutes), sent: 0 };
 }
 
 async function press(name: string): Promise<void> {
@@ -54,7 +52,8 @@ async function press(name: string): Promise<void> {
 
 describe('a loud alert card', () => {
   it('asks before it starts, then starts the run in the API and shows until when it runs', async () => {
-    api.post.mockResolvedValueOnce(answer(202, run('errors')));
+    const started = run('errors', 8);
+    api.post.mockResolvedValueOnce(answer(202, started));
     await render(<LabAlert kind="errors" loud />);
 
     await press(t('lab.alerts.start'));
@@ -63,7 +62,7 @@ describe('a loud alert card', () => {
     expect(api.post).not.toHaveBeenCalled();
     await press(t('lab.alerts.yes'));
     await expect
-      .element(page.getByText(t('lab.alerts.running', { time: clock(endsAt) })))
+      .element(page.getByText(t('lab.alerts.running', { time: clock(started.endsAt) })))
       .toBeVisible();
     expect(api.post).toHaveBeenCalledWith('/api/v1/lab/alerts/{kind}', {
       params: { path: { kind: 'errors' } },
@@ -82,14 +81,15 @@ describe('a loud alert card', () => {
   });
 
   it("starts and stops the web app's outage through its server actions", async () => {
-    outage.start.mockResolvedValueOnce('2026-12-12T10:15:00.000Z');
+    const endsAt = inMinutes(15);
+    outage.start.mockResolvedValueOnce(endsAt);
     outage.stop.mockResolvedValueOnce(true);
     await render(<LabAlert kind="outside" loud />);
 
     await press(t('lab.alerts.start'));
     await press(t('lab.alerts.yes'));
     await expect
-      .element(page.getByText(t('lab.alerts.running', { time: clock('2026-12-12T10:15:00.000Z') })))
+      .element(page.getByText(t('lab.alerts.running', { time: clock(endsAt) })))
       .toBeVisible();
     await press(t('lab.alerts.stop'));
 
@@ -101,7 +101,7 @@ describe('a loud alert card', () => {
 
   it('says so when the outage cannot start, and when it cannot stop', async () => {
     outage.start.mockResolvedValueOnce(undefined);
-    await render(<LabAlert kind="outside" loud endsAt={inAnHour()} />);
+    await render(<LabAlert kind="outside" loud endsAt={inMinutes(60)} />);
 
     await press(t('lab.alerts.stop'));
     await expect.element(page.getByText(t('lab.alerts.failed'))).toBeVisible();
@@ -114,7 +114,7 @@ describe('a loud alert card', () => {
 
 describe('a quiet alert card', () => {
   it('starts a run without asking, and stops it in the API', async () => {
-    api.post.mockResolvedValueOnce(answer(202, run('slow', '2026-12-12T10:14:50.000Z')));
+    api.post.mockResolvedValueOnce(answer(202, run('slow', 15)));
     api.delete.mockResolvedValueOnce(answer(204));
     await render(<LabAlert kind="slow" loud={false} />);
 
@@ -128,13 +128,16 @@ describe('a quiet alert card', () => {
   });
 
   it('sends a one-time event and says when, since there is nothing to stop', async () => {
-    api.post.mockResolvedValueOnce(answer(202, run('dead-letter', startedAt)));
+    const sent = run('dead-letter', 0);
+    api.post.mockResolvedValueOnce(answer(202, sent));
     await render(<LabAlert kind="dead-letter" loud={false} />, 'es');
 
     await userEvent.click(page.getByRole('button', { name: textsIn('es')('lab.alerts.send') }));
 
     await expect
-      .element(page.getByText(textsIn('es')('lab.alerts.sent', { time: clock(startedAt, 'es') })))
+      .element(
+        page.getByText(textsIn('es')('lab.alerts.sent', { time: clock(sent.startedAt, 'es') }))
+      )
       .toBeVisible();
     expect(api.post).toHaveBeenCalledWith('/api/v1/lab/alerts/{kind}', {
       params: { path: { kind: 'dead-letter' } },
@@ -157,7 +160,7 @@ describe('a quiet alert card', () => {
   it('says so when the API refuses the start, or a stop fails', async () => {
     api.post.mockResolvedValueOnce(answer(404));
     api.delete.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    await render(<LabAlert kind="slow" loud={false} endsAt={inAnHour()} />);
+    await render(<LabAlert kind="slow" loud={false} endsAt={inMinutes(60)} />);
 
     await press(t('lab.alerts.stop'));
     await expect.element(page.getByText(t('lab.alerts.failed'))).toBeVisible();
