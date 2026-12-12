@@ -4,8 +4,12 @@ import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { getNextAuth } from '../../lib/auth.ts';
+import { getConfig } from '../../lib/config.ts';
 import { apiHealth, type Health, labFlags, labOf } from '../../lib/lab.ts';
 import styles from '../layout.module.css';
+import { LabBrowser } from './browser.client.tsx';
+import { LabEmail } from './email.client.tsx';
+import { apps, dashboardLink } from './grafana.ts';
 import lab from './lab.module.css';
 import { RateLimit } from './rate-limit.client.tsx';
 
@@ -13,7 +17,10 @@ export const dynamic = 'force-dynamic';
 
 const limitedPerMinute = 3;
 const burst = 5;
-const where = { page: 'neutral', inbox: 'info' } satisfies Record<string, PillTone>;
+const where = { page: 'neutral', inbox: 'info', grafana: 'accent' } satisfies Record<
+  string,
+  PillTone
+>;
 const healthTone = { ok: 'success', degraded: 'warning', error: 'danger' } as const;
 const partTone = { up: 'success', down: 'danger', unknown: 'neutral' } as const;
 
@@ -56,6 +63,32 @@ function FlagsList({ t, flags }: { readonly t: LabTexts; readonly flags: Flags |
   );
 }
 
+function Dashboards({
+  t,
+  grafana,
+}: {
+  readonly t: LabTexts;
+  readonly grafana: string | undefined;
+}) {
+  if (grafana === undefined) {
+    return <p>{t('grafanaMissing')}</p>;
+  }
+  return (
+    <ul className={lab.links} aria-label={t('dashboard.title')}>
+      <li>
+        <a href={dashboardLink(grafana, apps.api)} target="_blank" rel="noreferrer">
+          {t('dashboard.api')}
+        </a>
+      </li>
+      <li>
+        <a href={dashboardLink(grafana, apps.web)} target="_blank" rel="noreferrer">
+          {t('dashboard.web')}
+        </a>
+      </li>
+    </ul>
+  );
+}
+
 function HealthParts({ t, health }: { readonly t: LabTexts; readonly health: Health | undefined }) {
   if (health === undefined) {
     return <Alert tone="danger">{t('health.failed')}</Alert>;
@@ -91,6 +124,7 @@ export default async function Lab() {
   const t = await labTexts();
   const format = await getFormatter();
   const [flags, health] = await Promise.all([labFlags(), apiHealth()]);
+  const grafana = getConfig().LAB_GRAFANA_URL;
   const methods = format.list(visit.signIn.map((method) => t(`signIn.methods.${method}`)));
   return (
     <>
@@ -153,6 +187,33 @@ export default async function Lab() {
           <li>
             <Card title={t('languages.title')} end={whereOf(t, 'page')}>
               <p>{t('languages.text')}</p>
+            </Card>
+          </li>
+          <li>
+            <Card title={t('email.title')} end={whereOf(t, 'inbox')}>
+              <p>{t('email.text')}</p>
+              <LabEmail grafana={grafana} />
+            </Card>
+          </li>
+          <li>
+            <Card title={t('browser.title')} end={whereOf(t, 'grafana')}>
+              <p>{t('browser.text')}</p>
+              <LabBrowser grafana={grafana}>
+                <LinkButton render={<a href="/lab/slow" />} variant="outline" tone="neutral">
+                  {t('browser.slow')}
+                </LinkButton>
+              </LabBrowser>
+            </Card>
+          </li>
+        </ul>
+      </section>
+      <section className={lab.section} aria-labelledby="lab-platform">
+        <h2 id="lab-platform">{t('platform')}</h2>
+        <ul className={lab.cards}>
+          <li>
+            <Card title={t('dashboard.title')} end={whereOf(t, 'grafana')}>
+              <p>{t('dashboard.text')}</p>
+              <Dashboards t={t} grafana={grafana} />
             </Card>
           </li>
         </ul>

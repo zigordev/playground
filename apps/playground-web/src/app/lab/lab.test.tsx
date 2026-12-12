@@ -218,6 +218,39 @@ describe('the lab', () => {
     expect(html).toContain(asHtml(t('lab.rateLimit.send', { count: 5 })));
   });
 
+  it('offers a test email and browser monitoring, with the buttons that start them', async () => {
+    const t = textsIn('en');
+
+    const html = await lab();
+
+    expect(html).toContain(asHtml(t('lab.email.text')));
+    expect(html).toContain(asHtml(t('lab.email.send')));
+    expect(html).toContain(asHtml(t('lab.browser.text')));
+    expect(html).toContain(asHtml(t('lab.browser.throw')));
+    expect(html).toContain('href="/lab/slow"');
+  });
+
+  it("links each app to Grafana's App dashboard, in what the platform watches", async () => {
+    const t = textsIn('en');
+    vi.stubEnv('LAB_GRAFANA_URL', 'https://example.grafana.net');
+
+    const html = await lab();
+
+    expect(html).toContain(`<h2 id="lab-platform">${asHtml(t('lab.platform'))}</h2>`);
+    expect(html).toContain('href="https://example.grafana.net/d/app?var-app=playground-api"');
+    expect(html).toContain('href="https://example.grafana.net/d/app?var-app=playground-web"');
+    expect(html).toContain('href="https://example.grafana.net/explore?schemaVersion=1&amp;panes=');
+    expect(html).not.toContain(asHtml(t('lab.grafanaMissing')));
+  });
+
+  it('says so when the app has no address of Grafana, and links to none', async () => {
+    const html = await lab();
+
+    expect(html).toContain(asHtml(textsIn('en')('lab.grafanaMissing')));
+    expect(html).not.toContain('/d/app');
+    expect(html).not.toContain('/explore');
+  });
+
   it('speaks Spanish too', async () => {
     const t = textsIn('es');
 

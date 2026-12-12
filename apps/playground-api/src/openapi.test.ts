@@ -29,6 +29,7 @@ describe('the committed OpenAPI file', () => {
       'openLab',
       'registerDevice',
       'removeDevice',
+      'sendLabEmail',
       'sendTestPush',
       'tryLabRateLimit',
       'updateNote',

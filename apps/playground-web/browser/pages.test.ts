@@ -78,6 +78,7 @@ const visits: readonly Visit[] = [
   { path: '/notes/new', signedIn: true, status: 200 },
   { path: `/notes/${note.id}`, signedIn: true, status: 200 },
   { path: '/lab', signedIn: true, status: 200 },
+  { path: '/lab/slow', signedIn: true, status: 200 },
   { path: '/no-such-page', signedIn: false, status: 404 },
 ];
 
@@ -86,6 +87,10 @@ const schemes = ['light', 'dark'] as const;
 
 const live = { holdOpen: false, streams: new Set<ServerResponse>() };
 const limited = { max: 3, calls: 0 };
+const labEmail = {
+  requestId: '0193a1b2-0000-7000-8000-00000000e001',
+  languages: [] as (string | undefined)[],
+};
 let listed = [note];
 
 let api: Server;
@@ -136,6 +141,9 @@ function standInApi(): Server {
           },
         ],
       });
+    } else if (path === '/api/v1/lab/email' && request.method === 'POST') {
+      labEmail.languages.push(request.headers['accept-language']);
+      answer(response, { requestId: labEmail.requestId, traceId: null }, 202);
     } else if (path === '/api/v1/lab/limited') {
       limited.calls += 1;
       if (limited.calls > limited.max) {
@@ -504,7 +512,7 @@ describe('the notes', () => {
 });
 
 describe('the lab', () => {
-  it('sends five requests through the proxy and shows the two over the limit refused, under the policy', async () => {
+  it('sends five requests through the proxy and shows the two over the limit refused, then asks for a test email, under the policy', async () => {
     const context = await watchedContext({ locale: 'en' });
     await context.addCookies([{ name: sessionCookie, value: 'stand-in', url: base }]);
     const page = await context.newPage();
@@ -520,12 +528,44 @@ describe('the lab', () => {
       expect(limited.calls).toBe(5);
       expect(await results.getByText(t('lab.rateLimit.answered')).count()).toBe(3);
       expect(await results.getByText(t('lab.rateLimit.refused', { seconds: 60 })).count()).toBe(2);
+
+      labEmail.languages = [];
+      await page.getByRole('button', { name: t('lab.email.send') }).click();
+      await page.getByText(labEmail.requestId).waitFor();
+      expect(labEmail.languages).toEqual(['en']);
       expect(
         await page
           .getByRole('navigation', { name: t('nav.label') })
           .getByRole('link', { name: t('nav.lab') })
           .getAttribute('aria-current')
       ).toBe('page');
+      expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('opens the slow page as a whole new page, so browser monitoring measures its load', async () => {
+    const context = await watchedContext({ locale: 'en' });
+    await context.addCookies([{ name: sessionCookie, value: 'stand-in', url: base }]);
+    const page = await context.newPage();
+    try {
+      await page.goto(`${base}/lab`, { waitUntil: 'networkidle' });
+
+      const t = textsIn('en');
+      await page.getByRole('link', { name: t('lab.browser.slow') }).click();
+      await page.getByRole('heading', { level: 1, name: t('lab.slow.title') }).waitFor();
+
+      const load = await page.evaluate(() => {
+        const entry = performance
+          .getEntriesByType('navigation')
+          .find((item) => item instanceof PerformanceNavigationTiming);
+        return entry === undefined
+          ? undefined
+          : { name: entry.name, firstByte: entry.responseStart - entry.requestStart };
+      });
+      expect(load?.name).toBe(`${base}/lab/slow`);
+      expect(load?.firstByte).toBeGreaterThanOrEqual(2900);
       expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
     } finally {
       await context.close();

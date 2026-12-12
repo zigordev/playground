@@ -1,24 +1,34 @@
+import { trace } from '@opentelemetry/api';
 import { type ApiPlugin, limitEachCaller, notFound, problemResponses } from '@zigordev/api';
-import type { AuthMethod } from '@zigordev/auth';
+import type { AuthMethod, AuthUser } from '@zigordev/auth';
+import { addToOutbox, type Database } from '@zigordev/events';
 import type { Flags } from '@zigordev/flags';
+import { emailRequested } from '@zigordev/notifications-events';
 import type { FastifyRequest } from 'fastify';
+import { recipientOf } from '../../plugins/emails.ts';
+import { languageFrom } from '../../plugins/sign-in.ts';
 import { type LabAccess, type LabSettings, labAccessOf } from './access.ts';
+import { labEmailOf, labEmailTemplate, traceIdOf } from './email.ts';
 import { flagsOf } from './flags.ts';
-import { labFlagsSchema, labLimitedSchema, labSchema } from './schemas.ts';
+import { labEmailSchema, labFlagsSchema, labLimitedSchema, labSchema } from './schemas.ts';
 
 export interface LabOptions {
   readonly settings: LabSettings;
   readonly signIn: readonly AuthMethod[];
   readonly flags: Flags['client'];
   readonly flagsFile: string;
+  readonly db: Database;
+  readonly requestsTopic: string;
+  readonly product: string;
 }
 
 interface Visitor {
-  readonly id: string;
+  readonly user: AuthUser;
   readonly access: LabAccess;
 }
 
 export const limitedPerMinute = 3;
+export const emailsPerMinute = 1;
 
 export const lab: ApiPlugin<LabOptions> = async (app, options) => {
   const accessOf = labAccessOf(options.settings);
@@ -30,7 +40,7 @@ export const lab: ApiPlugin<LabOptions> = async (app, options) => {
     if (!user || access === undefined) {
       throw notFound('lab.not_found', 'There is no lab here.');
     }
-    return { id: user.id, access };
+    return { user, access };
   }
 
   app.addHook('preHandler', async (request) => {
@@ -66,7 +76,7 @@ export const lab: ApiPlugin<LabOptions> = async (app, options) => {
     },
     async (request) => ({
       flags: await flagsOf(options.flags, options.flagsFile, {
-        targetingKey: visitorOf(request).id,
+        targetingKey: visitorOf(request).user.id,
       }),
     })
   );
@@ -84,5 +94,37 @@ export const lab: ApiPlugin<LabOptions> = async (app, options) => {
       },
     },
     async () => ({ answeredAt: new Date().toISOString() })
+  );
+
+  app.post(
+    '/email',
+    {
+      preHandler: limitEachCaller(app, { max: emailsPerMinute, windowMs: 60_000 }),
+      schema: {
+        summary: 'Send yourself a test email',
+        description:
+          'Asks the notifications service, over Kafka, to send one email to the address of the person who is signed in, in the language that Accept-Language names, or English. A person may ask once a minute. The answer comes before the email, with the id of its request and the id of the trace that follows it from the API through Kafka to the notifications service.',
+        tags,
+        operationId: 'sendLabEmail',
+        response: { 202: labEmailSchema, ...problemResponses(401, 404, 429) },
+      },
+    },
+    async (request, reply) => {
+      const { user } = visitorOf(request);
+      const lang = languageFrom(request.headers['accept-language']);
+      const email = await addToOutbox(options.db, {
+        topic: options.requestsTopic,
+        event: emailRequested,
+        data: labEmailOf(recipientOf(user.email, user.name), lang, options.product),
+      });
+      request.log.info({
+        event: 'email.requested',
+        requestId: email.id,
+        template: labEmailTemplate,
+      });
+      return reply
+        .code(202)
+        .send({ requestId: email.id, traceId: traceIdOf(trace.getActiveSpan()) });
+    }
   );
 };

@@ -431,6 +431,20 @@ describe('playground-api and the lab', () => {
   });
 });
 
+describe('playground-web and the lab', () => {
+  const web = 'playground-web';
+  const development = parseEnv(readFileSync(`${folder}apps/${web}/.env.development`, 'utf8'));
+
+  it("links the lab to the laptop's Grafana on the laptop, and to Grafana Cloud in production", () => {
+    expect(laptop.services[web]?.environment?.LAB_GRAFANA_URL).toBe('http://grafana.localhost');
+    expect(development.LAB_GRAFANA_URL).toBe('http://grafana.localhost');
+    expect(production.services[web]?.environment?.LAB_GRAFANA_URL).toBe(
+      'https://merryantelope975.grafana.net'
+    );
+    expect(everywhere.services[web]?.environment?.LAB_GRAFANA_URL).toBeUndefined();
+  });
+});
+
 describe('playground-web and browser monitoring', () => {
   it("sends what Faro measures to /rum on the product's own address, which platform routes to Alloy's receiver", () => {
     expect(everywhere.services['playground-web']?.environment?.RUM_URL).toBe('/rum');

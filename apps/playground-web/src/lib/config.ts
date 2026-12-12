@@ -1,5 +1,6 @@
 import { type Env, loadConfig } from '@zigordev/config';
 import * as z from 'zod';
+import { labSettings } from '../app/lab/settings.ts';
 
 const schema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
@@ -11,6 +12,7 @@ const schema = z.object({
     .regex(/^\/(?!\/)/, "must be a path on the app's own address, such as /rum")
     .optional(),
   OTEL_RESOURCE_ATTRIBUTES: z.string().optional(),
+  ...labSettings,
 });
 
 export type Config = z.output<typeof schema>;

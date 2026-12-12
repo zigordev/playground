@@ -1,19 +1,23 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { type GoogleStandIn, startGoogleStandIn } from '@zigordev/auth/testing';
-import { deadLetterTopicOf } from '@zigordev/events';
+import { deadLetterTopicOf, defineConsumer, startEvents } from '@zigordev/events';
 import { createTopics } from '@zigordev/events/testing';
+import { type EmailRequestedEvent, emailRequested } from '@zigordev/notifications-events';
 import { createLogger } from '@zigordev/otel';
 import { captureLogs, expectProblem, useApp } from '@zigordev/test/app';
 import { uniqueTopic, useKafka } from '@zigordev/test/kafka';
 import { useTestDatabase } from '@zigordev/test/postgres';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import type { LightMyRequestResponse } from 'fastify';
+import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type App, buildApp } from '../../app.ts';
 import { readConfig } from '../../config.ts';
 import { hashKey } from '../../plugins/api-keys.ts';
 import type { NotificationTopics } from '../../plugins/notifications.ts';
-import { limitedPerMinute } from './routes.ts';
+import { labEmailTexts } from './email.ts';
+import { emailsPerMinute, limitedPerMinute } from './routes.ts';
 
 const appUrl = 'http://playground.localhost';
 const owner = 'Grace.Hopper@example.com';
@@ -26,7 +30,10 @@ const topics: NotificationTopics = {
   outcomes: uniqueTopic('notifications.outcomes.playground-api'),
   outcomesGroup: uniqueTopic('playground-api.notification-outcomes'),
 };
+const requested: EmailRequestedEvent[] = [];
 let google: GoogleStandIn;
+let pool: pg.Pool;
+let stopReading: () => Promise<void>;
 
 beforeAll(async () => {
   google = await startGoogleStandIn();
@@ -36,11 +43,43 @@ beforeAll(async () => {
     deadLetterTopicOf(topics.requests),
     deadLetterTopicOf(topics.outcomes),
   ]);
+  pool = new pg.Pool({ connectionString: database.url, max: 2 });
+  const reader = startEvents({
+    connection: { clientId: 'notifications-api', ...kafka },
+    db: drizzle({ client: pool, casing: 'snake_case' }),
+    logger: createLogger({ service: 'notifications-api', destination: captureLogs() }),
+    relay: false,
+    consumers: [
+      defineConsumer({
+        group: uniqueTopic('notifications-api.requests'),
+        topics: [topics.requests],
+        events: [emailRequested],
+        handle: async (request) => {
+          requested.push(request);
+        },
+      }),
+    ],
+  });
+  stopReading = () => reader.stop();
 });
 
 afterAll(async () => {
+  await stopReading();
+  await pool.end();
   await google.close();
 });
+
+async function eventually<T>(what: string, find: () => T | undefined): Promise<T> {
+  const deadline = Date.now() + 20_000;
+  while (Date.now() < deadline) {
+    const found = find();
+    if (found !== undefined) {
+      return found;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error(`${what} did not come within 20 seconds`);
+}
 
 function build(lab: Readonly<Record<string, string>>): Promise<App> {
   return buildApp({
@@ -203,5 +242,50 @@ describe('the rate limit of the lab', () => {
     }
 
     expect(answers.every((status) => status === 404)).toBe(true);
+  });
+});
+
+describe('the test email of the lab', () => {
+  function send(headers: Record<string, string>, app: App = kept.app) {
+    return app.inject({ method: 'POST', url: '/api/v1/lab/email', headers });
+  }
+
+  it("asks the notifications service for one email to the owner's address, in the owner's language", async () => {
+    const grace = await signInAs(owner);
+
+    const response = await send({ ...grace, 'accept-language': 'es-ES,es;q=0.9' });
+
+    expect(response.statusCode).toBe(202);
+    const { requestId, traceId } = response.json() as { requestId: string; traceId: null };
+    expect(traceId).toBeNull();
+    const request = await eventually('the lab email', () =>
+      requested.find((event) => event.id === requestId)
+    );
+    expect(request.data.to.email.toLowerCase()).toBe(owner.toLowerCase());
+    expect(request.data).toMatchObject({
+      to: { name: 'Lab Visitor' },
+      subject: labEmailTexts.es.subject.replace('{{product}}', 'Playground'),
+      tags: { template: 'lab-email', locale: 'es' },
+    });
+  });
+
+  it(`answers ${emailsPerMinute} time a minute for each person, then 429 with Retry-After`, async () => {
+    const mary = await signInAs('mary@example.com');
+
+    expect((await send(mary, open.app)).statusCode).toBe(202);
+    const refused = await send(mary, open.app);
+
+    expectProblem(refused, { status: 429, code: 'request.rate_limited' });
+    expect(Number(refused.headers['retry-after'])).toBeGreaterThan(50);
+  });
+
+  it('sends nothing for a stranger, who gets 404', async () => {
+    const stranger = await signInAs('dorothy@example.com');
+
+    expectProblem(await send(stranger), { status: 404, code: 'lab.not_found' });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(requested.filter((event) => event.data.to.email === 'dorothy@example.com')).toHaveLength(
+      0
+    );
   });
 });

@@ -30,3 +30,18 @@ export const labFlagsSchema = z.object({
 export const labLimitedSchema = z.object({
   answeredAt: z.iso.datetime(),
 });
+
+export const labEmailSchema = z.object({
+  requestId: z
+    .uuid()
+    .describe(
+      "The id of the email's request, which the API's and the notifications service's log lines name"
+    ),
+  traceId: z
+    .string()
+    .regex(/^[0-9a-f]{32}$/)
+    .nullable()
+    .describe(
+      'The id of the trace that follows the email from the API through Kafka to the notifications service, or null when no trace is recorded'
+    ),
+});

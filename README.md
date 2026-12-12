@@ -394,27 +394,42 @@ The lab is the owner's page for trying each capability of the platform in the ru
 
 In production the lab opens to one account only: a signed-in person whose verified address is `LAB_OWNER_EMAIL`, which the API reads from Parameter Store. Anyone else gets 404, as if there were no lab, and only that account sees "Lab" in the navigation. An API key never opens it. On the laptop, `LAB_OPEN=true` opens it to every verified account.
 
-| Card                    | What it does                                                                                | Where the result shows                          |
-| ----------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Sign-in                 | Names the ways to sign in that the API offers, and leads to sign-up and the account page    | The emails of sign-up, in the inbox             |
-| Notes with live updates | Leads to the notes, to open in two windows                                                  | A note written in one window shows in the other |
-| Flags                   | Lists each flag of the API's `flags.json`, what it answers the person, and its removal date | The card                                        |
-| Rate limit              | Sends 5 requests at once to a route that answers each person 3 times a minute               | The card: 3 answered, 2 refused with their wait |
-| Health                  | Shows the API's health check, part by part, with the version that runs                      | The card                                        |
-| API documentation       | Opens `/api/v1/docs`                                                                        | The documentation pages                         |
-| Languages               | Every text of the lab exists in English and in Spanish                                      | The language switch in the account menu         |
+The cards of what the template gives every product:
 
-| Request                   | Answer                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/lab`         | 200 with `access`, `owner` or `open`, and the ways to sign in. 401 without a session, and 404 for anyone else |
-| `GET /api/v1/lab/flags`   | 200 with every flag of `flags.json`: its key, whether it is on, its variant, its value and its removal date   |
-| `GET /api/v1/lab/limited` | 200 with the time of the answer, 3 times a minute for each person, then 429 with `Retry-After`                |
+| Card                    | What it does                                                                                                                                 | Where the result shows                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Sign-in                 | Names the ways to sign in that the API offers, and leads to sign-up and the account page                                                     | The emails of sign-up, in the inbox                                                               |
+| Notes with live updates | Leads to the notes, to open in two windows                                                                                                   | A note written in one window shows in the other                                                   |
+| Flags                   | Lists each flag of the API's `flags.json`, what it answers the person, and its removal date                                                  | The card                                                                                          |
+| Rate limit              | Sends 5 requests at once to a route that answers each person 3 times a minute                                                                | The card: 3 answered, 2 refused with their wait                                                   |
+| Health                  | Shows the API's health check, part by part, with the version that runs                                                                       | The card                                                                                          |
+| API documentation       | Opens `/api/v1/docs`                                                                                                                         | The documentation pages                                                                           |
+| Languages               | Every text of the lab exists in English and in Spanish                                                                                       | The language menu at the top                                                                      |
+| Email                   | Sends the person one email through the notifications service, once a minute at most, and names its request                                   | The inbox, or Mailpit on the laptop. In Grafana: its trace, its log lines and the count of emails |
+| Browser monitoring      | Reports a page error as if it were uncaught, or loads `/lab/slow` as a whole new page, which waits 3 seconds on the server before it answers | Grafana: the browser's errors, and its load times and Web Vitals                                  |
 
-Still to come, each in a pull request of its own: a test email followed as one trace from the API through Kafka to the notifications service, a log line and a metric found by their names in Grafana, browser monitoring's page error and slow page, the App dashboard, the alerts, and the push once the phone app is here. The loud alerts are a burst of failing requests and the outside check failing for a few minutes. The quiet ones are slow requests for 10 minutes, a message set aside as a dead letter, and an email and a push that fail for good. A card that pages the owner's phone warns before it is pressed.
+The cards of what the platform watches:
+
+| Card          | What it does                                                | Where the result shows |
+| ------------- | ----------------------------------------------------------- | ---------------------- |
+| App dashboard | Opens Grafana's App dashboard on the API, or on the web app | Grafana                |
+
+The links into Grafana start at `LAB_GRAFANA_URL`, a setting of the web app: `http://grafana.localhost` on the laptop and the Grafana Cloud stack in production. They open Explore on the data sources `prometheus`, `loki` and `tempo`, which every Grafana of the platform has, so the same link works in both. Without the setting the cards leave the links out.
+
+The email's trace starts at the API's request, goes through its outbox and Kafka, and goes on in the notifications service's delivery. Every log line written on it carries the trace's id, which the agent keeps as `trace_id`, so the card's second link finds the API's and the notifications service's lines by that id. The third counts `notifications_email_deliveries_total` for the API, the number that the alert "An email failed for good" reads.
+
+| Request                   | Answer                                                                                                                                                            |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/lab`         | 200 with `access`, `owner` or `open`, and the ways to sign in. 401 without a session, and 404 for anyone else                                                     |
+| `GET /api/v1/lab/flags`   | 200 with every flag of `flags.json`: its key, whether it is on, its variant, its value and its removal date                                                       |
+| `GET /api/v1/lab/limited` | 200 with the time of the answer, 3 times a minute for each person, then 429 with `Retry-After`                                                                    |
+| `POST /api/v1/lab/email`  | 202 with the email's `requestId` and the `traceId` that follows it, or null when no trace is recorded. Once a minute for each person, then 429 with `Retry-After` |
+
+Still to come, each in a pull request of its own: the alerts, and the push once the phone app is here. The loud alerts are a burst of failing requests and the outside check failing for a few minutes. The quiet ones are slow requests for 10 minutes, a message set aside as a dead letter, and an email and a push that fail for good. A card that pages the owner's phone warns before it is pressed.
 
 The lab leaves out what would break or cost something shared: backups, restores, deploys, rollbacks, secret rotation, the bill, and any alert that needs a shared piece broken on purpose.
 
-Its code sits apart from the template's, in `apps/playground-api/src/features/lab/`, `apps/playground-web/src/app/lab/` and `apps/playground-web/src/lib/lab.ts`, so a refresh from the template leaves it alone. Three of the template's files wire it in with a few lines each: the API's `src/config.ts` and `src/app.ts`, and the web app's `src/app/layout.tsx`. The template's files that list every setting, route, place or page name it too: `src/config.test.ts` and `src/openapi.test.ts` of the API, and `src/app/layout.test.tsx` and `browser/pages.test.ts` of the web app. So do the compose files, `.env.production.example` and the texts. A refresh keeps the lab's lines in all of them, and writes `openapi.json` and the client again.
+Its code sits apart from the template's, in `apps/playground-api/src/features/lab/`, `apps/playground-web/src/app/lab/` and `apps/playground-web/src/lib/lab.ts`, so a refresh from the template leaves it alone. Four of the template's files wire it in with a few lines each: the API's `src/config.ts` and `src/app.ts`, and the web app's `src/app/layout.tsx` and `src/lib/config.ts`. The template's files that list every setting, route, place or page name it too: `src/config.test.ts` and `src/openapi.test.ts` of the API, and `src/lib/config.test.ts`, `src/app/layout.test.tsx` and `browser/pages.test.ts` of the web app. So do the compose files, `compose.test.ts`, both apps' `.env.development`, `.env.production.example` and the texts. A refresh keeps the lab's lines in all of them, and writes `openapi.json` and the client again.
 
 ## How each app starts
 
