@@ -12,5 +12,6 @@ services:
   playground-web:
     environment:
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=production
+      LAB_GRAFANA_URL: https://merryantelope975.grafana.net
     labels:
       traefik.http.routers.playground-web.rule: Host(`playground.zigordev.com`)

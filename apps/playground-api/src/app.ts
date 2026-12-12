@@ -121,6 +121,9 @@ export async function buildApp(options: AppOptions) {
     signIn: signIn?.methods ?? [],
     flags: flags.client,
     flagsFile: config.FLAGS_FILE,
+    db,
+    requestsTopic: topics.requests,
+    product: product.displayName,
   });
   await app.ready();
   return app;

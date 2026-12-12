@@ -57,6 +57,23 @@ describe('browser monitoring', () => {
   });
 });
 
+describe("the lab's address of Grafana", () => {
+  it('takes an address on the web, and refuses any other kind of link', () => {
+    const base = { OTEL_SERVICE_NAME: 'playground-web', API_URL: 'http://playground-api:3000' };
+
+    expect(
+      readConfig({ ...base, LAB_GRAFANA_URL: 'http://grafana.localhost' }).LAB_GRAFANA_URL
+    ).toBe('http://grafana.localhost');
+    expect(readConfig(base).LAB_GRAFANA_URL).toBeUndefined();
+    expect(() => readConfig({ ...base, LAB_GRAFANA_URL: 'javascript:alert(1)' })).toThrow(
+      ConfigError
+    );
+    expect(() => readConfig({ ...base, LAB_GRAFANA_URL: 'grafana.localhost' })).toThrow(
+      ConfigError
+    );
+  });
+});
+
 describe('the settings of pnpm dev', () => {
   it('pass the same check as in the container, and reach the API through the ingress', () => {
     const development = parseEnv(
@@ -68,6 +85,7 @@ describe('the settings of pnpm dev', () => {
       OTEL_SERVICE_NAME: 'playground-web',
       OTEL_SERVICE_VERSION: 'dev',
       API_URL: 'http://playground.localhost',
+      LAB_GRAFANA_URL: 'http://grafana.localhost',
     });
   });
 });

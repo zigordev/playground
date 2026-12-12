@@ -30,5 +30,6 @@ services:
       dockerfile: apps/playground-web/Dockerfile
     environment:
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
+      LAB_GRAFANA_URL: http://grafana.localhost
     labels:
       traefik.http.routers.playground-web.rule: Host(`playground.localhost`)

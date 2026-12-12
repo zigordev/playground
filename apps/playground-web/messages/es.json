@@ -165,9 +165,12 @@
     "introOwner": "Prueba aquí cada capacidad de la plataforma, con tu propia cuenta. Cada tarjeta dice dónde se ve su resultado.",
     "introOpen": "Prueba aquí cada capacidad de la plataforma. En el portátil, el laboratorio está abierto a toda cuenta verificada. Cada tarjeta dice dónde se ve su resultado.",
     "template": "Lo que la plantilla da a cada producto",
+    "platform": "Lo que vigila la plataforma",
+    "grafanaMissing": "Esta aplicación no tiene la dirección de Grafana, así que faltan los enlaces a Grafana.",
     "where": {
       "page": "En esta página",
-      "inbox": "En tu correo"
+      "inbox": "En tu correo",
+      "grafana": "En Grafana"
     },
     "signIn": {
       "title": "Inicio de sesión",
@@ -227,7 +230,40 @@
     },
     "languages": {
       "title": "Idiomas",
-      "text": "Cada texto de aquí existe en inglés y en español. Cambia el idioma en el menú de tu cuenta, arriba."
+      "text": "Cada texto de aquí existe en inglés y en español. Cambia el idioma en el menú de idioma, arriba."
+    },
+    "email": {
+      "title": "Correo",
+      "text": "Te envía un correo a través del servicio de notificaciones: de la API por Kafka al servicio, que se lo pasa al proveedor de correo. Una sola traza lo sigue todo el camino. En el portátil llega a Mailpit, en mail.localhost.",
+      "send": "Envíame un correo de prueba",
+      "requested": "Pedido. El correo llega a tu buzón en menos de un minuto.",
+      "request": "Petición",
+      "inGrafana": "El correo en Grafana",
+      "trace": "Su traza",
+      "logs": "Sus líneas de registro",
+      "metric": "Correos enviados y fallidos",
+      "refused": "Lo pediste hace menos de un minuto. Inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}.",
+      "failed": "La API no ha aceptado la petición."
+    },
+    "browser": {
+      "title": "Monitorización del navegador",
+      "text": "Cada página envía sus errores, sus tiempos de carga y sus Web Vitals a /rum, y la plataforma los pasa a Grafana. Lanza un error en esta página, o abre una página que tarda 3 segundos en responder.",
+      "throw": "Lanzar un error en la página",
+      "thrown": "Lanzado. La monitorización del navegador lo envía en unos segundos.",
+      "slow": "Abrir una página lenta",
+      "inGrafana": "La monitorización del navegador en Grafana",
+      "errors": "Errores de las páginas",
+      "vitals": "Tiempos de carga y Web Vitals"
+    },
+    "dashboard": {
+      "title": "Panel App",
+      "text": "Las peticiones, los fallos, las respuestas más lentas, las líneas de registro y los mensajes de cada aplicación, en el panel App de Grafana.",
+      "api": "La API",
+      "web": "La aplicación web"
+    },
+    "slow": {
+      "title": "Una página lenta",
+      "text": "Esta página esperó {seconds, plural, one {# segundo} other {# segundos}} en el servidor antes de responder, así que tardó en empezar y en mostrarse. La monitorización del navegador envió sus tiempos de carga y sus Web Vitals a Grafana."
     }
   }
 }

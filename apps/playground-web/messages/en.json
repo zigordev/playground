@@ -165,9 +165,12 @@
     "introOwner": "Try each capability of the platform here, with your own account. Each card says where its result shows.",
     "introOpen": "Try each capability of the platform here. On the laptop the lab is open to every verified account. Each card says where its result shows.",
     "template": "What the template gives every product",
+    "platform": "What the platform watches",
+    "grafanaMissing": "This app has no Grafana address, so the links to Grafana are left out.",
     "where": {
       "page": "On this page",
-      "inbox": "In your inbox"
+      "inbox": "In your inbox",
+      "grafana": "In Grafana"
     },
     "signIn": {
       "title": "Sign-in",
@@ -227,7 +230,40 @@
     },
     "languages": {
       "title": "Languages",
-      "text": "Every text here exists in English and in Spanish. Switch the language in your account menu, at the top."
+      "text": "Every text here exists in English and in Spanish. Switch the language in the language menu, at the top."
+    },
+    "email": {
+      "title": "Email",
+      "text": "Sends you one email through the notifications service: from the API over Kafka to the service, which hands it to the mail provider. One trace follows it the whole way. On the laptop it lands in Mailpit, at mail.localhost.",
+      "send": "Send me a test email",
+      "requested": "Requested. The email reaches your inbox within a minute.",
+      "request": "Request",
+      "inGrafana": "The email in Grafana",
+      "trace": "Its trace",
+      "logs": "Its log lines",
+      "metric": "Emails sent and failed",
+      "refused": "You asked less than a minute ago. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+      "failed": "The API did not take the request."
+    },
+    "browser": {
+      "title": "Browser monitoring",
+      "text": "Every page sends its errors, its load times and its Web Vitals to /rum, and the platform passes them on to Grafana. Throw an error in this page, or open a page that takes 3 seconds to answer.",
+      "throw": "Throw a page error",
+      "thrown": "Thrown. Browser monitoring sends it within a few seconds.",
+      "slow": "Open a slow page",
+      "inGrafana": "Browser monitoring in Grafana",
+      "errors": "Page errors",
+      "vitals": "Load times and Web Vitals"
+    },
+    "dashboard": {
+      "title": "App dashboard",
+      "text": "Each app's requests, failures, slowest answers, log lines and messages, on Grafana's App dashboard.",
+      "api": "The API",
+      "web": "The web app"
+    },
+    "slow": {
+      "title": "A slow page",
+      "text": "This page waited {seconds, plural, one {# second} other {# seconds}} on the server before it answered, so it was slow to start and slow to show. Browser monitoring sent its load times and its Web Vitals to Grafana."
     }
   }
 }
