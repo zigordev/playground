@@ -14,7 +14,7 @@ import { signedInUser } from '../lib/auth.ts';
 import { environmentOf, getConfig } from '../lib/config.ts';
 import { modeCookie, modeFrom } from '../lib/mode.ts';
 import { Account } from './account-menu.client.tsx';
-import { LanguageSwitch } from './language-switch.tsx';
+import { Languages } from './language-selector.client.tsx';
 import styles from './layout.module.css';
 import { Navigation } from './navigation.client.tsx';
 import { Palette } from './palette.client.tsx';
@@ -86,22 +86,14 @@ export default async function RootLayout({ children }: { readonly children: Reac
                         language: language('label'),
                       }}
                     />
-                    {user === null ? (
-                      <LanguageSwitch
-                        current={locale}
-                        label={language('label')}
-                        names={languages}
-                      />
-                    ) : (
+                    <Languages locale={locale} label={language('label')} names={languages} />
+                    {user === null ? null : (
                       <Account
                         name={user.name}
                         email={user.email}
-                        locale={locale}
-                        languages={languages}
                         mode={mode}
                         texts={{
                           label: accountMenu('label', { name: user.name }),
-                          language: language('label'),
                           appearance: accountMenu('appearance'),
                           modes: {
                             system: accountMenu('system'),
