@@ -5,22 +5,34 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { getNextAuth } from '../../lib/auth.ts';
 import { getConfig } from '../../lib/config.ts';
-import { apiHealth, type Health, labFlags, labOf } from '../../lib/lab.ts';
+import { apiHealth, type Health, labFlags, labOf, labRuns } from '../../lib/lab.ts';
 import styles from '../layout.module.css';
+import { type AlertKind, LabAlert } from './alerts.client.tsx';
 import { LabBrowser } from './browser.client.tsx';
 import { LabEmail } from './email.client.tsx';
 import { apps, dashboardLink } from './grafana.ts';
 import lab from './lab.module.css';
+import { currentOutage } from './outage.ts';
 import { RateLimit } from './rate-limit.client.tsx';
 
 export const dynamic = 'force-dynamic';
 
 const limitedPerMinute = 3;
 const burst = 5;
-const where = { page: 'neutral', inbox: 'info', grafana: 'accent' } satisfies Record<
-  string,
-  PillTone
->;
+const where = {
+  page: 'neutral',
+  inbox: 'info',
+  grafana: 'accent',
+  phone: 'danger',
+  alertEmail: 'warning',
+} satisfies Record<string, PillTone>;
+const alertCards = [
+  { kind: 'errors', texts: 'errors', loud: true },
+  { kind: 'slow', texts: 'slow', loud: false },
+  { kind: 'outside', texts: 'outside', loud: true },
+  { kind: 'email', texts: 'email', loud: false },
+  { kind: 'dead-letter', texts: 'deadLetter', loud: false },
+] as const satisfies readonly { kind: AlertKind; texts: string; loud: boolean }[];
 const healthTone = { ok: 'success', degraded: 'warning', error: 'danger' } as const;
 const partTone = { up: 'success', down: 'danger', unknown: 'neutral' } as const;
 
@@ -123,8 +135,13 @@ export default async function Lab() {
   }
   const t = await labTexts();
   const format = await getFormatter();
-  const [flags, health] = await Promise.all([labFlags(), apiHealth()]);
+  const [flags, health, runs] = await Promise.all([labFlags(), apiHealth(), labRuns()]);
   const grafana = getConfig().LAB_GRAFANA_URL;
+  const outage = currentOutage();
+  const endsAtOf = (kind: AlertKind): string | undefined =>
+    kind === 'outside'
+      ? outage?.endsAt.toISOString()
+      : runs?.find((run) => run.kind === kind)?.endsAt;
   const methods = format.list(visit.signIn.map((method) => t(`signIn.methods.${method}`)));
   return (
     <>
@@ -216,6 +233,23 @@ export default async function Lab() {
               <Dashboards t={t} grafana={grafana} />
             </Card>
           </li>
+        </ul>
+      </section>
+      <section className={lab.section} aria-labelledby="lab-alerts">
+        <h2 id="lab-alerts">{t('alerts.title')}</h2>
+        <p>{t('alerts.text')}</p>
+        <ul className={lab.cards}>
+          {alertCards.map(({ kind, texts, loud }) => (
+            <li key={kind}>
+              <Card
+                title={t(`alerts.${texts}.title`)}
+                end={whereOf(t, loud ? 'phone' : 'alertEmail')}
+              >
+                <p>{t(`alerts.${texts}.text`)}</p>
+                <LabAlert kind={kind} loud={loud} endsAt={endsAtOf(kind)} />
+              </Card>
+            </li>
+          ))}
         </ul>
       </section>
     </>

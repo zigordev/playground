@@ -170,7 +170,9 @@
     "where": {
       "page": "On this page",
       "inbox": "In your inbox",
-      "grafana": "In Grafana"
+      "grafana": "In Grafana",
+      "phone": "Your phone",
+      "alertEmail": "Alert email"
     },
     "signIn": {
       "title": "Sign-in",
@@ -264,6 +266,41 @@
     "slow": {
       "title": "A slow page",
       "text": "This page waited {seconds, plural, one {# second} other {# seconds}} on the server before it answered, so it was slow to start and slow to show. Browser monitoring sent its load times and its Web Vitals to Grafana."
+    },
+    "alerts": {
+      "title": "Alerts",
+      "text": "Each card fires a real alert through its real rule, which no card changes. A loud alert pages your phone through Grafana IRM, and a quiet one sends an email to the alerts inbox. Each alert clears by itself once its rule no longer sees the problem.",
+      "start": "Start",
+      "send": "Send",
+      "stop": "Stop",
+      "confirm": "This pages your phone, as a real incident would. Start it?",
+      "yes": "Yes, page my phone",
+      "cancel": "Cancel",
+      "running": "Running until {time}.",
+      "ended": "Ended at {time}. Its alert clears by itself.",
+      "sent": "Sent at {time}. The alert email comes within about 2 minutes.",
+      "refused": "Too many starts. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+      "failed": "That did not work. Try again.",
+      "errors": {
+        "title": "An app answers with errors",
+        "text": "For about 8 minutes, the API sends itself a request every 10 seconds, and each one fails with a server error. The alert fires once more than 5% of the API's requests have failed for 5 minutes, about 8 minutes after the start."
+      },
+      "slow": {
+        "title": "An app is slow",
+        "text": "For about 15 minutes, the API sends itself a request every 10 seconds, and each one takes 1.5 seconds. The alert fires once the slowest 5% of the API's requests have taken longer than 1 second for 10 minutes, about 13 minutes after the start."
+      },
+      "outside": {
+        "title": "An app cannot be reached from outside",
+        "text": "For 15 minutes, the web app answers 503 to the health checks that Grafana sends from Frankfurt and London every 5 minutes, while visitors still reach every page. The alert fires once both places have failed for 5 minutes, 6 to 12 minutes after the start."
+      },
+      "email": {
+        "title": "An email failed for good",
+        "text": "Asks the notifications service for an email from a sender that it does not allow. It refuses the email at once and sends nothing, and the alert fires within about 2 minutes."
+      },
+      "deadLetter": {
+        "title": "A message reached a dead-letter topic",
+        "text": "Sends the notifications service an event of a type that it does not know. Its reader sets the event aside in the dead-letter topic, and the alert fires within about 2 minutes."
+      }
     }
   }
 }

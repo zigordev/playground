@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { runKinds } from './runs.ts';
 
 export const labSchema = z.object({
   access: z
@@ -44,4 +45,35 @@ export const labEmailSchema = z.object({
     .describe(
       'The id of the trace that follows the email from the API through Kafka to the notifications service, or null when no trace is recorded'
     ),
+});
+
+export const labRunKindSchema = z
+  .enum(runKinds)
+  .describe(
+    'What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, or one event of a type it does not know'
+  );
+
+export const labRunParams = z.strictObject({ kind: labRunKindSchema });
+
+export const labSelfRequestParams = z.strictObject({
+  kind: z.enum(['errors', 'slow']).describe('Which run the request belongs to'),
+});
+
+export const labRunSchema = z.object({
+  kind: labRunKindSchema,
+  startedAt: z.iso.datetime(),
+  endsAt: z.iso.datetime().describe('When the run sends its last request'),
+  sent: z
+    .number()
+    .int()
+    .nonnegative()
+    .describe('How many of its requests, emails or events went out as planned'),
+});
+
+export const labRunsSchema = z.object({
+  runs: z.array(labRunSchema).describe('The runs going on now, one of each kind at most'),
+});
+
+export const labSlowAnswerSchema = z.object({
+  answeredAt: z.iso.datetime(),
 });

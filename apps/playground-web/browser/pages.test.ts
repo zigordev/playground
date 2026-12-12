@@ -91,6 +91,8 @@ const labEmail = {
   requestId: '0193a1b2-0000-7000-8000-00000000e001',
   languages: [] as (string | undefined)[],
 };
+const labAlerts = { started: [] as string[], stopped: [] as string[] };
+const alertsPath = '/api/v1/lab/alerts';
 let listed = [note];
 
 let api: Server;
@@ -144,6 +146,26 @@ function standInApi(): Server {
     } else if (path === '/api/v1/lab/email' && request.method === 'POST') {
       labEmail.languages.push(request.headers['accept-language']);
       answer(response, { requestId: labEmail.requestId, traceId: null }, 202);
+    } else if (path === alertsPath) {
+      answer(response, { runs: [] });
+    } else if (path.startsWith(`${alertsPath}/`) && request.method === 'POST') {
+      const kind = path.slice(alertsPath.length + 1);
+      labAlerts.started.push(kind);
+      const startedAt = new Date();
+      answer(
+        response,
+        {
+          kind,
+          startedAt: startedAt.toISOString(),
+          endsAt: new Date(startedAt.getTime() + 470_000).toISOString(),
+          sent: 0,
+        },
+        202
+      );
+    } else if (path.startsWith(`${alertsPath}/`) && request.method === 'DELETE') {
+      labAlerts.stopped.push(path.slice(alertsPath.length + 1));
+      response.writeHead(204);
+      response.end();
     } else if (path === '/api/v1/lab/limited') {
       limited.calls += 1;
       if (limited.calls > limited.max) {
@@ -539,6 +561,52 @@ describe('the lab', () => {
           .getByRole('link', { name: t('nav.lab') })
           .getAttribute('aria-current')
       ).toBe('page');
+      expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it("starts a loud alert only once asked twice, and runs the outage: a check from outside gets 503, the app's own check 200", async () => {
+    const context = await watchedContext({ locale: 'en' });
+    await context.addCookies([{ name: sessionCookie, value: 'stand-in', url: base }]);
+    const page = await context.newPage();
+    labAlerts.started = [];
+    labAlerts.stopped = [];
+    const outside = { 'x-forwarded-for': '203.0.113.7' };
+    try {
+      await page.goto(`${base}/lab`, { waitUntil: 'networkidle' });
+
+      const t = textsIn('en');
+      const card = (title: string) =>
+        page
+          .locator('.ds-card')
+          .filter({ has: page.locator('.ds-card__title', { hasText: title }) });
+      const errors = card(t('lab.alerts.errors.title'));
+      await errors.getByRole('button', { name: t('lab.alerts.start') }).click();
+      await errors.getByText(t('lab.alerts.confirm')).waitFor();
+      expect(labAlerts.started).toEqual([]);
+      await errors.getByRole('button', { name: t('lab.alerts.yes') }).click();
+      await errors.getByRole('button', { name: t('lab.alerts.stop') }).click();
+      await errors.getByRole('button', { name: t('lab.alerts.start') }).waitFor();
+      expect(labAlerts).toEqual({ started: ['errors'], stopped: ['errors'] });
+
+      const outage = card(t('lab.alerts.outside.title'));
+      await outage.getByRole('button', { name: t('lab.alerts.start') }).click();
+      await outage.getByRole('button', { name: t('lab.alerts.yes') }).click();
+      await outage.getByRole('button', { name: t('lab.alerts.stop') }).waitFor();
+      const during = await fetch(`${base}/health`, { headers: outside });
+      expect(during.status).toBe(503);
+      expect(await during.json()).toMatchObject({
+        status: 'error',
+        components: { lab: { status: 'down' } },
+      });
+      expect((await fetch(`${base}/health`)).status).toBe(200);
+
+      await outage.getByRole('button', { name: t('lab.alerts.stop') }).click();
+      await outage.getByRole('button', { name: t('lab.alerts.start') }).waitFor();
+      expect((await fetch(`${base}/health`, { headers: outside })).status).toBe(200);
+      expect(labAlerts.started).toEqual(['errors']);
       expect(await page.evaluate(() => window.blockedByPolicy)).toEqual([]);
     } finally {
       await context.close();

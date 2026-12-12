@@ -61,6 +61,7 @@ let server: Server;
 let answerLab: (response: ServerResponse) => void;
 let answerFlags: (response: ServerResponse) => void;
 let answerHealth: (response: ServerResponse) => void;
+let answerRuns: (response: ServerResponse) => void;
 let seen: { path: string; cookie: string | undefined }[];
 
 function json(response: ServerResponse, status: number, body: unknown): void {
@@ -74,6 +75,7 @@ beforeEach(async () => {
     json(response, 200, { access: 'owner', signIn: ['email', 'passkey', 'google'] });
   answerFlags = (response) => json(response, 200, { flags });
   answerHealth = (response) => json(response, 200, health);
+  answerRuns = (response) => json(response, 200, { runs: [] });
   server = createServer((incoming: IncomingMessage, response) => {
     const url = new URL(incoming.url ?? '/', 'http://stand-in');
     seen.push({ path: url.pathname, cookie: incoming.headers.cookie });
@@ -83,6 +85,8 @@ beforeEach(async () => {
       answerLab(response);
     } else if (url.pathname === '/api/v1/lab/flags') {
       answerFlags(response);
+    } else if (url.pathname === '/api/v1/lab/alerts') {
+      answerRuns(response);
     } else if (url.pathname === '/health') {
       answerHealth(response);
     } else {
@@ -97,11 +101,26 @@ beforeEach(async () => {
 
 afterEach(async () => {
   request.cookie = 'playground.session_token=abc';
+  const { endOutage } = await import('./outage.ts');
+  endOutage();
   await new Promise((resolve) => server.close(resolve));
   vi.unstubAllEnvs();
   vi.resetModules();
   Reflect.deleteProperty(globalThis, Symbol.for('zigordev.playground-web.logger'));
 });
+
+function clock(at: string | Date, locale: Locale = 'en'): string {
+  return new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(at));
+}
+
+function count(html: string, part: string): number {
+  return html.split(part).length - 1;
+}
 
 async function lab(locale: Locale = 'en'): Promise<string> {
   testLocale.current = locale;
@@ -243,6 +262,60 @@ describe('the lab', () => {
     expect(html).not.toContain(asHtml(t('lab.grafanaMissing')));
   });
 
+  it('offers every alert card, the loud ones paging the phone and the quiet ones sending an alert email', async () => {
+    const t = textsIn('en');
+
+    const html = await lab();
+
+    expect(html).toContain(`<h2 id="lab-alerts">${asHtml(t('lab.alerts.title'))}</h2>`);
+    expect(html).toContain(asHtml(t('lab.alerts.text')));
+    for (const card of ['errors', 'slow', 'outside', 'email', 'deadLetter'] as const) {
+      expect(html).toContain(asHtml(t(`lab.alerts.${card}.title`)));
+      expect(html).toContain(asHtml(t(`lab.alerts.${card}.text`)));
+    }
+    expect(count(html, `>${asHtml(t('lab.where.phone'))}<`)).toBe(2);
+    expect(count(html, `>${asHtml(t('lab.where.alertEmail'))}<`)).toBe(3);
+    expect(count(html, `>${asHtml(t('lab.alerts.start'))}<`)).toBe(3);
+    expect(count(html, `>${asHtml(t('lab.alerts.send'))}<`)).toBe(2);
+    expect(html).not.toContain(asHtml(t('lab.alerts.stop')));
+  });
+
+  it("shows a run of the API and the web app's own outage while they go on, with when each ends", async () => {
+    const t = textsIn('en');
+    const endsAt = '2026-12-12T10:14:50.000Z';
+    answerRuns = (response) =>
+      json(response, 200, {
+        runs: [
+          { kind: 'slow', startedAt: '2026-12-12T10:00:00.000Z', endsAt, sent: 12 },
+          {
+            kind: 'email',
+            startedAt: '2026-12-12T10:00:00.000Z',
+            endsAt: '2026-12-12T10:00:00.000Z',
+            sent: 0,
+          },
+        ],
+      });
+    const { beginOutage } = await import('./outage.ts');
+    const outage = beginOutage();
+
+    const html = await lab();
+
+    expect(html).toContain(asHtml(t('lab.alerts.running', { time: clock(endsAt) })));
+    expect(html).toContain(asHtml(t('lab.alerts.running', { time: clock(outage.endsAt) })));
+    expect(count(html, `>${asHtml(t('lab.alerts.stop'))}<`)).toBe(2);
+    expect(count(html, `>${asHtml(t('lab.alerts.send'))}<`)).toBe(2);
+  });
+
+  it('shows every alert card ready to start when the API does not list its runs', async () => {
+    const t = textsIn('en');
+    answerRuns = (response) => json(response, 500, { title: 'Broken' });
+
+    const html = await lab('es');
+
+    expect(count(html, `>${asHtml(textsIn('es')('lab.alerts.start'))}<`)).toBe(3);
+    expect(html).not.toContain(asHtml(t('lab.alerts.stop')));
+  });
+
   it('says so when the app has no address of Grafana, and links to none', async () => {
     const html = await lab();
 
@@ -276,12 +349,13 @@ describe('the lab', () => {
     });
   });
 
-  it('takes an API that cannot be reached as no lab, no flags and no health', async () => {
-    const { apiHealth, labFlags, labOf } = await import('../../lib/lab.ts');
+  it('takes an API that cannot be reached as no lab, no flags, no runs and no health', async () => {
+    const { apiHealth, labFlags, labOf, labRuns } = await import('../../lib/lab.ts');
     vi.stubEnv('API_URL', 'http://127.0.0.1:9');
 
     expect(await labOf()).toBeUndefined();
     expect(await labFlags()).toBeUndefined();
+    expect(await labRuns()).toBeUndefined();
     expect(await apiHealth()).toBeUndefined();
   });
 });

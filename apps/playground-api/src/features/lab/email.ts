@@ -46,6 +46,18 @@ export function labEmailOf(to: Mailbox, lang: Language, product: string): EmailR
   };
 }
 
+export const labRefusedEmailTemplate = 'lab-refused-email';
+
+export const labRefusedSender = 'refused@example.com';
+
+export function labRefusedEmailOf(to: Mailbox, lang: Language, product: string): EmailRequest {
+  return {
+    ...labEmailOf(to, lang, product),
+    from: { email: labRefusedSender },
+    tags: { template: labRefusedEmailTemplate, locale: lang },
+  };
+}
+
 export function traceIdOf(span: Span | undefined): string | null {
   const context = span?.spanContext();
   if (context === undefined || (context.traceFlags & TraceFlags.SAMPLED) === 0) {
