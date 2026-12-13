@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Playground",
+    "slug": "playground",
+    "scheme": "playground",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.zigordev.playground",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.zigordev.playground"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "./plugins/allow-local-http.cjs",
+      "expo-notifications",
+      "./plugins/google-services.cjs"
+    ]
+  }
+}

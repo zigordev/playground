@@ -1,6 +1,6 @@
 # playground
 
-The test product of the zigordev platform: an API on its own PostgreSQL and a web app with sign-in, notes pages and texts in English and Spanish, made from toolkit's product template and deployed to `playground.zigordev.com` by every green merge to `main`. Its sign-in emails go to the notifications service over Kafka. Record 0001 in `docs/adr/` says why it exists. The core rules in `.claude/rules/core.md` apply here as everywhere.
+The test product of the zigordev platform: an API on its own PostgreSQL and a web app with sign-in, notes pages and texts in English and Spanish, made from toolkit's product template and deployed to `playground.zigordev.com` by every green merge to `main`, and a phone app for iOS and Android, tried on this Mac's simulators. Its sign-in emails go to the notifications service over Kafka. Record 0001 in `docs/adr/` says why it exists. The core rules in `.claude/rules/core.md` apply here as everywhere.
 
 ## Where things live
 
@@ -8,6 +8,7 @@ The test product of the zigordev platform: an API on its own PostgreSQL and a we
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/playground-api`                  | The API on `@zigordev/api`: the greeting behind a flag, the notes and sign-in, its flags in `flags.json`, its migrations in `drizzle/`, its `openapi.json`, its image                               |
 | `apps/playground-web`                  | The web app on Next.js: the sign-in and notes pages on the design system, its texts in `messages/` with the inlang project, its page check in `browser/`, its journey in `journeys/`, and its image |
+| `apps/playground-mobile`               | The phone app on Expo: its screens in `app/`, its logic in `src/`, its screen tests in `maestro/`, its Maestro pin in `mise.toml`. It shares the API's client and the web app's texts               |
 | `packages/playground-api-client`       | The API's typed client, written from `openapi.json`                                                                                                                                                 |
 | `packages/playground-client-generator` | The one package that writes those types, on its own TypeScript 5.9.3                                                                                                                                |
 | `compose.yaml`                         | The whole product as it runs everywhere. `compose.local.yaml` and `compose.production.yaml` hold only the differences                                                                               |
@@ -23,6 +24,8 @@ The test product of the zigordev platform: an API on its own PostgreSQL and a we
 - `pnpm check` runs what CI runs: lint, build, type check, and tests with coverage. Docker has to run, because the API's tests start a real PostgreSQL and a real Kafka.
 - `pnpm check:quick` runs the same without coverage and without the tests that need a container. The push hook runs it.
 - `pnpm local:up` starts the shared services and the product in containers, at `http://playground.localhost`. `pnpm local:down` stops the product only.
+- `pnpm --dir apps/playground-mobile run ios`, or `run android`, builds the phone app and starts it on the iOS simulator or the Android emulator, against the API on this Mac. `pnpm dev mobile` starts only Expo's server, for an app already installed.
+- `pnpm --dir apps/playground-mobile run test:screens -- --with-api` runs the phone's smoke journey with Maestro against a release build already on the phone, the playground's database on 5434 and an API it starts itself. The pipeline's Screens jobs run it on every pull request that changes the phone app or what it is built from.
 - `pnpm dev api` or `pnpm dev web` runs that one app on this Mac with hot reload, beside the containers.
 - `pnpm check:contract` builds both images and holds them, and the compose files, to the platform contract.
 - `pnpm build && pnpm test:browser` runs the web app's browser tests, which cover every `*.client.tsx` against the floor, and then the page check, which opens every page in Chromium in both languages and both colour schemes, with axe. The pipeline's Browser job runs both on every pull request.

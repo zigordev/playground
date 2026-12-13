@@ -1,0 +1,23 @@
+appId: com.zigordev.playground
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- tapOn:
+    id: account
+- extendedWaitUntil:
+    visible:
+      id: sign-out|email
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: sign-out
+    commands:
+      - tapOn:
+          id: sign-out
+- stopApp
+- launchApp:
+    permissions:
+      notifications: allow
