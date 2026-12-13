@@ -26,6 +26,21 @@ The playground is a test product, so its users are few: a visitor, a person who 
 
 Someone who tries to sign up with an address that already has an account gets no error on the page. The owner of the address gets an email instead, at most once in ten minutes.
 
+### On the phone app
+
+The phone app runs on this Mac's iOS simulator and Android emulator, and is in no app store yet. It talks to the API on this Mac, in the phone's language and its light or dark setting, and gives a person with an account their notes, as [the mobile app](../README.md#the-mobile-app) says. An account is made on the web.
+
+| Flow                  | Where                                  | What happens                                                                                                                                                                    |
+| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open the app          | The start screen                       | The greeting that the API returns, or a message that it does not answer, with a button that asks again                                                                          |
+| Sign in               | "Your account" on the start screen     | With the email and the password. A person who turned on two-factor goes on to a screen for the authenticator's code or a backup code. The app stays signed in after a restart   |
+| Keep notes            | "Your notes" on the start screen       | The person's own notes, newest first, with the search on the titles and the All, Open and Done filter. "Show more" adds the next page, and pulling the list down asks again     |
+| Write a note          | "New note" in the notes                | A title and a text                                                                                                                                                              |
+| Change a note         | A note in the list                     | Its title, its text and the box "Done", or a delete that the phone asks about once more                                                                                         |
+| Turn on notifications | "Turn on notifications" on the account | The phone asks for permission, and the API keeps the phone, so that it can send it a notification. A build without a Firebase project says that it cannot receive notifications |
+| Send a test           | "Send a test notification"             | A notification reaches each of the person's phones within a few seconds, at most once a minute                                                                                  |
+| Sign out              | "Sign out" on the account              | Signs out, forgets the person's notes on the phone, and goes back to the start screen                                                                                           |
+
 ## The owner
 
 The owner's own account also has the lab, where each capability of the platform can be tried for real. On the laptop every verified account has it. Anyone else gets the page for a missing page, and sees no "Lab" in the navigation. [Record 0002](adr/0002-the-lab-is-the-owners-alone-and-fires-real-alerts.md) says why.

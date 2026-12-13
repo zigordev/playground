@@ -62,6 +62,14 @@ pnpm exec playwright install chromium
 pnpm build && pnpm test:browser
 ```
 
+To run the phone app, install Xcode with an iOS simulator, or Android Studio with an emulator, and start the API with `pnpm dev api`, beside the containers of step 3. Then build the app and start it on the iOS simulator:
+
+```bash
+pnpm --dir apps/playground-mobile run ios
+```
+
+[The mobile app](../README.md#the-mobile-app) says how to start it on Android, and how to run its screen tests.
+
 ## When something does not work
 
 | What you see                                                                    | What it means                                                  | What to do                                                                                                                    |

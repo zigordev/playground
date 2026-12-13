@@ -15,11 +15,12 @@ concurrency:
 jobs:
   pipeline:
     name: Pipeline
-    uses: zigordev/toolkit/.github/workflows/check.yml@486f92ec6d0414ccb87e3679e01652503ef8edd6 # v1.65.0
+    uses: zigordev/toolkit/.github/workflows/check.yml@8a164ee44836f0727a05a588f6f7665ea18951ec # v1.67.0
     with:
       product-folder: .
       browser: true
       journeys: true
+      mobile-app: apps/playground-mobile
     permissions:
       contents: read
       security-events: write
@@ -43,7 +44,7 @@ jobs:
     name: Publish
     needs: [check]
     if: github.event_name == 'push'
-    uses: zigordev/toolkit/.github/workflows/publish.yml@486f92ec6d0414ccb87e3679e01652503ef8edd6 # v1.65.0
+    uses: zigordev/toolkit/.github/workflows/publish.yml@8a164ee44836f0727a05a588f6f7665ea18951ec # v1.67.0
     permissions:
       contents: read
       packages: write
@@ -54,7 +55,7 @@ jobs:
     name: Deploy
     needs: [publish]
     if: github.event_name == 'push'
-    uses: zigordev/toolkit/.github/workflows/deploy.yml@486f92ec6d0414ccb87e3679e01652503ef8edd6 # v1.65.0
+    uses: zigordev/toolkit/.github/workflows/deploy.yml@8a164ee44836f0727a05a588f6f7665ea18951ec # v1.67.0
     with:
       target: playground
       health-url: https://playground.zigordev.com/health

@@ -1,0 +1,50 @@
+{
+  "name": "playground-mobile",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The mobile app of the playground: an Expo app for iOS and Android, one more client of the playground's API",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "expo-router/entry",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:screens": "node maestro/run.ts"
+  },
+  "dependencies": {
+    "@better-auth/expo": "catalog:",
+    "@expo/metro-runtime": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@zigordev/tokens": "catalog:",
+    "@zigordev/ui-native": "catalog:",
+    "better-auth": "catalog:shipped",
+    "expo": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-notifications": "catalog:",
+    "expo-router": "catalog:",
+    "expo-secure-store": "catalog:",
+    "expo-status-bar": "catalog:",
+    "openapi-react-query": "catalog:",
+    "react": "catalog:mobile",
+    "react-dom": "catalog:mobile",
+    "react-native": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "playground-api-client": "workspace:*",
+    "use-intl": "catalog:"
+  },
+  "devDependencies": {
+    "@types/pg": "catalog:",
+    "@types/react": "catalog:",
+    "@zigordev/dev": "catalog:",
+    "pg": "catalog:shipped",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

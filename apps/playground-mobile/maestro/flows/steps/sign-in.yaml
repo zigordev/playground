@@ -1,0 +1,11 @@
+appId: com.zigordev.playground
+---
+- tapOn:
+    id: email
+- inputText: ${EMAIL}
+- tapOn:
+    id: password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: sign-in
+- runFlow: no-saved-password.yaml

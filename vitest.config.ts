@@ -19,6 +19,7 @@ export default defineConfig({
         '**/*.d.ts',
         '**/src/generated/**',
         '**/*.client.{ts,tsx}',
+        '**/*.native.{ts,tsx}',
       ],
       reporter: ['text'],
       thresholds: { lines: floor, functions: floor, branches: floor, statements: floor },
