@@ -18,7 +18,6 @@ import { Account } from './account-menu.client.tsx';
 import { Languages } from './language-selector.client.tsx';
 import styles from './layout.module.css';
 import { Navigation } from './navigation.client.tsx';
-import { Palette } from './palette.client.tsx';
 import { Providers } from './providers.tsx';
 import { Rum } from './rum.client.tsx';
 
@@ -34,7 +33,6 @@ export default async function RootLayout({ children }: { readonly children: Reac
   const app = await getTranslations('app');
   const language = await getTranslations('language');
   const nav = await getTranslations('nav');
-  const palette = await getTranslations('palette');
   const accountMenu = await getTranslations('accountMenu');
   const account = await getTranslations('account');
   const mode = modeFrom((await cookies()).get(modeCookie)?.value);
@@ -76,19 +74,6 @@ export default async function RootLayout({ children }: { readonly children: Reac
                 }
                 end={
                   <>
-                    <Palette
-                      places={places}
-                      locale={locale}
-                      languages={languages}
-                      texts={{
-                        label: palette('label'),
-                        placeholder: palette('placeholder'),
-                        empty: palette('empty'),
-                        close: palette('close'),
-                        places: palette('places'),
-                        language: language('label'),
-                      }}
-                    />
                     <Languages locale={locale} label={language('label')} names={languages} />
                     {user === null ? null : (
                       <Account
