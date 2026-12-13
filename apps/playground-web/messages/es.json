@@ -165,7 +165,8 @@
       "inbox": "En tu correo",
       "grafana": "En Grafana",
       "phone": "Tu móvil",
-      "alertEmail": "Correo de alertas"
+      "alertEmail": "Correo de alertas",
+      "app": "En la app del móvil"
     },
     "signIn": {
       "title": "Inicio de sesión",
@@ -240,6 +241,20 @@
       "refused": "Lo pediste hace menos de un minuto. Inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}.",
       "failed": "La API no ha aceptado la petición."
     },
+    "push": {
+      "title": "Notificaciones push",
+      "text": "Envía una notificación push a cada móvil en el que activaste las notificaciones de la app de Playground: de la API por Kafka al servicio de notificaciones, que se la pasa a Firebase. Una sola traza la sigue todo el camino. Solo la recibe el emulador de Android del portátil, a través del proyecto de pruebas compartido de Firebase, porque producción no tiene clave para las notificaciones push.",
+      "send": "Envíame una notificación de prueba",
+      "requested": "{count, plural, one {Pedida para tu móvil.} other {Pedida para tus # móviles.}} Aparece en unos segundos.",
+      "request": "Petición",
+      "none": "Ningún móvil tuyo tiene las notificaciones activadas. En el portátil, inicia sesión en la app de Playground en el emulador de Android y actívalas en tu cuenta.",
+      "inGrafana": "La notificación en Grafana",
+      "trace": "Su traza",
+      "logs": "Sus líneas de registro",
+      "metric": "Notificaciones enviadas y fallidas",
+      "refused": "Lo pediste hace menos de un minuto. Inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}.",
+      "failed": "La API no ha aceptado la petición."
+    },
     "browser": {
       "title": "Monitorización del navegador",
       "text": "Cada página envía sus errores, sus tiempos de carga y sus Web Vitals a /rum, y la plataforma los pasa a Grafana. Lanza un error en esta página, o abre una página que tarda 3 segundos en responder.",
@@ -293,6 +308,10 @@
       "deadLetter": {
         "title": "Un mensaje llegó a un tema de mensajes fallidos",
         "text": "Envía al servicio de notificaciones un evento de un tipo que no conoce. Su lector lo aparta en el tema de mensajes fallidos, y la alerta salta en unos 2 minutos."
+      },
+      "push": {
+        "title": "Una notificación push falló definitivamente",
+        "text": "Pide al servicio de notificaciones una notificación push para un iPhone que no existe. El servicio aún no puede llegar a un iPhone, así que la da por fallida sin enviarla, y la alerta salta en unos 2 minutos."
       }
     }
   }

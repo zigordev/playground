@@ -66,6 +66,13 @@ export function emailMetricLink(grafana: string): string {
   });
 }
 
+export function pushMetricLink(grafana: string): string {
+  return exploreLink(grafana, {
+    source: 'prometheus',
+    query: `sum by (outcome) (increase(notifications_push_deliveries_total{producer="${apps.api}"}[1h]))`,
+  });
+}
+
 export function browserLink(grafana: string, kind: 'exception' | 'measurement'): string {
   return exploreLink(grafana, {
     source: 'loki',

@@ -237,13 +237,16 @@ describe('the lab', () => {
     expect(html).toContain(asHtml(t('lab.rateLimit.send', { count: 5 })));
   });
 
-  it('offers a test email and browser monitoring, with the buttons that start them', async () => {
+  it('offers a test email, a test push and browser monitoring, with the buttons that start them', async () => {
     const t = textsIn('en');
 
     const html = await lab();
 
     expect(html).toContain(asHtml(t('lab.email.text')));
     expect(html).toContain(asHtml(t('lab.email.send')));
+    expect(html).toContain(asHtml(t('lab.push.text')));
+    expect(html).toContain(asHtml(t('lab.push.send')));
+    expect(count(html, `>${asHtml(t('lab.where.app'))}<`)).toBe(1);
     expect(html).toContain(asHtml(t('lab.browser.text')));
     expect(html).toContain(asHtml(t('lab.browser.throw')));
     expect(html).toContain('href="/lab/slow"');
@@ -269,14 +272,14 @@ describe('the lab', () => {
 
     expect(html).toContain(`<h2 id="lab-alerts">${asHtml(t('lab.alerts.title'))}</h2>`);
     expect(html).toContain(asHtml(t('lab.alerts.text')));
-    for (const card of ['errors', 'slow', 'outside', 'email', 'deadLetter'] as const) {
+    for (const card of ['errors', 'slow', 'outside', 'email', 'deadLetter', 'push'] as const) {
       expect(html).toContain(asHtml(t(`lab.alerts.${card}.title`)));
       expect(html).toContain(asHtml(t(`lab.alerts.${card}.text`)));
     }
     expect(count(html, `>${asHtml(t('lab.where.phone'))}<`)).toBe(2);
-    expect(count(html, `>${asHtml(t('lab.where.alertEmail'))}<`)).toBe(3);
+    expect(count(html, `>${asHtml(t('lab.where.alertEmail'))}<`)).toBe(4);
     expect(count(html, `>${asHtml(t('lab.alerts.start'))}<`)).toBe(3);
-    expect(count(html, `>${asHtml(t('lab.alerts.send'))}<`)).toBe(2);
+    expect(count(html, `>${asHtml(t('lab.alerts.send'))}<`)).toBe(3);
     expect(html).not.toContain(asHtml(t('lab.alerts.stop')));
   });
 
@@ -303,7 +306,7 @@ describe('the lab', () => {
     expect(html).toContain(asHtml(t('lab.alerts.running', { time: clock(endsAt) })));
     expect(html).toContain(asHtml(t('lab.alerts.running', { time: clock(outage.endsAt) })));
     expect(count(html, `>${asHtml(t('lab.alerts.stop'))}<`)).toBe(2);
-    expect(count(html, `>${asHtml(t('lab.alerts.send'))}<`)).toBe(2);
+    expect(count(html, `>${asHtml(t('lab.alerts.send'))}<`)).toBe(3);
   });
 
   it('shows every alert card ready to start when the API does not list its runs', async () => {

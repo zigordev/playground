@@ -47,10 +47,32 @@ export const labEmailSchema = z.object({
     ),
 });
 
+export const labPushSchema = z.object({
+  requests: z
+    .array(
+      z.object({
+        requestId: z
+          .uuid()
+          .describe(
+            "The id of the push's request, which the API's and the notifications service's log lines name"
+          ),
+        deviceId: z.uuid().describe('The phone it goes to, by the id the API gave it'),
+      })
+    )
+    .describe('One request for each phone of the person'),
+  traceId: z
+    .string()
+    .regex(/^[0-9a-f]{32}$/)
+    .nullable()
+    .describe(
+      'The id of the trace that follows the pushes from the API through Kafka to the notifications service, or null when no trace is recorded'
+    ),
+});
+
 export const labRunKindSchema = z
   .enum(runKinds)
   .describe(
-    'What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, or one event of a type it does not know'
+    'What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, one event of a type it does not know, or one push to an iPhone that does not exist'
   );
 
 export const labRunParams = z.strictObject({ kind: labRunKindSchema });

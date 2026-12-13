@@ -30,9 +30,10 @@ describe('the plans of the alert runs', () => {
     expect(runPlans.slow).toEqual({ everyMs: 10_000, times: 90 });
   });
 
-  it('sends one refused email and one unknown event, since their counters start at zero', () => {
+  it('sends one refused email, one unknown event and one failing push, since their counters start at zero', () => {
     expect(runPlans.email.times).toBe(1);
     expect(runPlans['dead-letter'].times).toBe(1);
+    expect(runPlans.push.times).toBe(1);
   });
 });
 

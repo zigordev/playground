@@ -13,6 +13,7 @@ import { LabEmail } from './email.client.tsx';
 import { apps, dashboardLink } from './grafana.ts';
 import lab from './lab.module.css';
 import { currentOutage } from './outage.ts';
+import { LabPush } from './push.client.tsx';
 import { RateLimit } from './rate-limit.client.tsx';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ const where = {
   grafana: 'accent',
   phone: 'danger',
   alertEmail: 'warning',
+  app: 'success',
 } satisfies Record<string, PillTone>;
 const alertCards = [
   { kind: 'errors', texts: 'errors', loud: true },
@@ -32,6 +34,7 @@ const alertCards = [
   { kind: 'outside', texts: 'outside', loud: true },
   { kind: 'email', texts: 'email', loud: false },
   { kind: 'dead-letter', texts: 'deadLetter', loud: false },
+  { kind: 'push', texts: 'push', loud: false },
 ] as const satisfies readonly { kind: AlertKind; texts: string; loud: boolean }[];
 const healthTone = { ok: 'success', degraded: 'warning', error: 'danger' } as const;
 const partTone = { up: 'success', down: 'danger', unknown: 'neutral' } as const;
@@ -210,6 +213,12 @@ export default async function Lab() {
             <Card title={t('email.title')} end={whereOf(t, 'inbox')}>
               <p>{t('email.text')}</p>
               <LabEmail grafana={grafana} />
+            </Card>
+          </li>
+          <li>
+            <Card title={t('push.title')} end={whereOf(t, 'app')}>
+              <p>{t('push.text')}</p>
+              <LabPush grafana={grafana} />
             </Card>
           </li>
           <li>

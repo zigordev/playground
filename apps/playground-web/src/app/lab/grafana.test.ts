@@ -5,6 +5,7 @@ import {
   emailMetricLink,
   exploreLink,
   isTraceId,
+  pushMetricLink,
   traceLink,
   traceLogsLink,
 } from './grafana.ts';
@@ -55,6 +56,12 @@ describe("the lab's links into Grafana", () => {
   it("count the API's emails by outcome, with the metric the alert reads", () => {
     expect(paneOf(emailMetricLink(grafana)).queries[0].expr).toBe(
       'sum by (outcome) (increase(notifications_email_deliveries_total{producer="playground-api"}[1h]))'
+    );
+  });
+
+  it("count the API's pushes by outcome, with the metric the alert reads", () => {
+    expect(paneOf(pushMetricLink(grafana)).queries[0].expr).toBe(
+      'sum by (outcome) (increase(notifications_push_deliveries_total{producer="playground-api"}[1h]))'
     );
   });
 
