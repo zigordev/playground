@@ -17,13 +17,6 @@
     "lab": "Laboratorio",
     "breadcrumbs": "Ruta de navegación"
   },
-  "palette": {
-    "label": "Buscar",
-    "placeholder": "Busca lugares y acciones",
-    "empty": "No hay resultados",
-    "close": "Cerrar",
-    "places": "Ir a"
-  },
   "accountMenu": {
     "label": "Tu cuenta, {name}",
     "appearance": "Apariencia",

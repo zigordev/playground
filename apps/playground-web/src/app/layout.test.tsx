@@ -62,12 +62,8 @@ describe('the root layout', () => {
     expect(html).toContain('<header class="ds-top-bar">');
     expect(html).toContain(`aria-label="${asHtml(t('app.home'))}"`);
     expect(html).toContain(`href="/">${asHtml(t('app.name'))}</a>`);
-    expect(html).toMatch(
-      new RegExp(
-        `<button type="button"[^>]* aria-haspopup="dialog" aria-expanded="false" aria-label="${asHtml(t('palette.label'))}" aria-keyshortcuts="Control\\+K Meta\\+K" class="ds-command-palette__trigger">`
-      )
-    );
-    expect(html).toContain('<span class="ds-command-palette__keys" aria-hidden="true"></span>');
+    expect(html).not.toContain('ds-command-palette');
+    expect(html).not.toContain('aria-keyshortcuts');
     expect(html).not.toContain('role="dialog"');
     expect(html).toMatch(
       /<button type="button"[^>]* aria-haspopup="menu" aria-expanded="false"[^>]* aria-labelledby="(\S+)label \1current" class="ds-language-selector__trigger">/
@@ -164,7 +160,6 @@ describe('the root layout', () => {
     expect(html).toContain(
       `class="ds-language-selector__current" lang="es">${asHtml(t('language.es'))}</span>`
     );
-    expect(html).toContain(`aria-label="${asHtml(t('palette.label'))}"`);
     expect(html).toContain(`<nav aria-label="${asHtml(t('nav.label'))}" class="ds-app-nav">`);
     expect(html).toContain(`>${asHtml(t('app.skipToContent'))}</a>`);
   });
