@@ -9,4 +9,9 @@ describe('the Next.js settings', () => {
   it('send every browser the title in the first HTML, so a refresh never leaves a page without one', () => {
     expect(nextConfig.htmlLimitedBots).toEqual(/.*/);
   });
+
+  it('keep next dev from writing an AGENTS.md into the app and from asking npm for security notices', () => {
+    expect(nextConfig.agentRules).toBe(false);
+    expect(nextConfig.experimental?.agentUpgrade).toBe(false);
+  });
 });
