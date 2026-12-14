@@ -3,6 +3,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  experimental: { agentUpgrade: false },
   htmlLimitedBots: /.*/,
   transpilePackages: ['playground-api-client'],
   logging: { browserToTerminal: false },
