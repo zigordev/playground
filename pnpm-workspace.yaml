@@ -23,22 +23,22 @@ catalog:
   "@vitejs/plugin-react": 6.3.1
   "@vitest/browser-playwright": 5.1.2
   "@vitest/coverage-v8": 5.1.2
-  "@zigordev/api": 1.67.0
-  "@zigordev/auth": 1.67.0
-  "@zigordev/config": 1.67.0
-  "@zigordev/dev": 1.67.0
-  "@zigordev/email": 1.67.0
-  "@zigordev/events": 1.67.0
-  "@zigordev/flags": 1.67.0
-  "@zigordev/live": 1.67.0
+  "@zigordev/api": 1.69.3
+  "@zigordev/auth": 1.69.3
+  "@zigordev/config": 1.69.3
+  "@zigordev/dev": 1.69.3
+  "@zigordev/email": 1.69.3
+  "@zigordev/events": 1.69.3
+  "@zigordev/flags": 1.69.3
+  "@zigordev/live": 1.69.3
   "@zigordev/notifications-events": 1.6.0
-  "@zigordev/otel": 1.67.0
-  "@zigordev/rum": 1.67.0
+  "@zigordev/otel": 1.69.3
+  "@zigordev/rum": 1.69.3
   "@zigordev/stack": 1.16.0
-  "@zigordev/test": 1.67.0
-  "@zigordev/tokens": 1.67.0
-  "@zigordev/ui": 1.67.0
-  "@zigordev/ui-native": 1.67.0
+  "@zigordev/test": 1.69.3
+  "@zigordev/tokens": 1.69.3
+  "@zigordev/ui": 1.69.3
+  "@zigordev/ui-native": 1.69.3
   "drizzle-kit": 0.31.11
   "drizzle-orm": 0.45.4
   "expo": 58.1.3
