@@ -2034,8 +2034,8 @@
                         "properties": {
                           "kind": {
                             "type": "string",
-                            "enum": ["errors", "slow", "email", "dead-letter"],
-                            "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, or one event of a type it does not know"
+                            "enum": ["errors", "slow", "email", "dead-letter", "push"],
+                            "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, one event of a type it does not know, or one push to an iPhone that does not exist"
                           },
                           "startedAt": {
                             "type": "string",
@@ -2159,17 +2159,17 @@
         "operationId": "startLabRun",
         "summary": "Start an alert run",
         "tags": ["lab"],
-        "description": "Starts a run that fires a real alert through its real rule, and answers before the run ends. errors: the API sends itself a request every 10 seconds for about 8 minutes, and each fails with a server error. slow: the same for about 15 minutes, and each takes 1.5 seconds. email: one email from a sender the notifications service refuses, so it fails for good without being sent. dead-letter: one event of a type the notifications service does not know, which it sets aside in its dead-letter topic. A run of a kind that is going on already is answered as it is, not started again.",
+        "description": "Starts a run that fires a real alert through its real rule, and answers before the run ends. errors: the API sends itself a request every 10 seconds for about 8 minutes, and each fails with a server error. slow: the same for about 15 minutes, and each takes 1.5 seconds. email: one email from a sender the notifications service refuses, so it fails for good without being sent. dead-letter: one event of a type the notifications service does not know, which it sets aside in its dead-letter topic. push: one push to an iPhone that does not exist, which the notifications service fails for good as not_configured without sending it, because it cannot reach an iPhone yet. A run of a kind that is going on already is answered as it is, not started again.",
         "parameters": [
           {
             "schema": {
               "type": "string",
-              "enum": ["errors", "slow", "email", "dead-letter"]
+              "enum": ["errors", "slow", "email", "dead-letter", "push"]
             },
             "in": "path",
             "name": "kind",
             "required": true,
-            "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, or one event of a type it does not know"
+            "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, one event of a type it does not know, or one push to an iPhone that does not exist"
           }
         ],
         "responses": {
@@ -2182,8 +2182,8 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "enum": ["errors", "slow", "email", "dead-letter"],
-                      "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, or one event of a type it does not know"
+                      "enum": ["errors", "slow", "email", "dead-letter", "push"],
+                      "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, one event of a type it does not know, or one push to an iPhone that does not exist"
                     },
                     "startedAt": {
                       "type": "string",
@@ -2388,12 +2388,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["errors", "slow", "email", "dead-letter"]
+              "enum": ["errors", "slow", "email", "dead-letter", "push"]
             },
             "in": "path",
             "name": "kind",
             "required": true,
-            "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, or one event of a type it does not know"
+            "description": "What the run sends: failing requests, slow requests, one email from a sender the notifications service refuses, one event of a type it does not know, or one push to an iPhone that does not exist"
           }
         ],
         "responses": {
@@ -3238,6 +3238,233 @@
                   "required": ["type", "title", "status", "detail", "instance", "code", "params"],
                   "additionalProperties": false,
                   "description": "Nothing exists at this address."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The caller sent this request too often. Retry-After says when to try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "instance", "code", "params"],
+                  "additionalProperties": false,
+                  "description": "The caller sent this request too often. Retry-After says when to try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lab/push": {
+      "post": {
+        "operationId": "sendLabPush",
+        "summary": "Send a test push to your phones",
+        "tags": ["lab"],
+        "description": "Asks the notifications service, over Kafka, to send one push to each phone where the person who is signed in turned on notifications, in the language that Accept-Language names, or English. A person may ask once a minute, and a person with no phone gets 409. The answer comes before the push, with the id of each request and the id of the trace that follows them from the API through Kafka to the notifications service.",
+        "responses": {
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requestId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The id of the push's request, which the API's and the notifications service's log lines name"
+                          },
+                          "deviceId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The phone it goes to, by the id the API gave it"
+                          }
+                        },
+                        "required": ["requestId", "deviceId"],
+                        "additionalProperties": false
+                      },
+                      "description": "One request for each phone of the person"
+                    },
+                    "traceId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{32}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The id of the trace that follows the pushes from the API through Kafka to the notifications service, or null when no trace is recorded"
+                    }
+                  },
+                  "required": ["requests", "traceId"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "instance", "code", "params"],
+                  "additionalProperties": false,
+                  "description": "The request has no valid credentials."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nothing exists at this address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "instance", "code", "params"],
+                  "additionalProperties": false,
+                  "description": "Nothing exists at this address."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "instance", "code", "params"],
+                  "additionalProperties": false,
+                  "description": "The request conflicts with the current state."
                 }
               }
             }

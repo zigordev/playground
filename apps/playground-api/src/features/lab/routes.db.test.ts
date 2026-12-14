@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs';
 import { type GoogleStandIn, startGoogleStandIn } from '@zigordev/auth/testing';
 import { deadLetterTopicOf, defineConsumer, startEvents } from '@zigordev/events';
 import { createTopics } from '@zigordev/events/testing';
-import { type EmailRequestedEvent, emailRequested } from '@zigordev/notifications-events';
+import {
+  type EmailRequestedEvent,
+  emailRequested,
+  type PushRequestedEvent,
+  pushRequested,
+} from '@zigordev/notifications-events';
 import { createLogger } from '@zigordev/otel';
 import { captureLogs, expectProblem, useApp } from '@zigordev/test/app';
 import { uniqueTopic, useKafka } from '@zigordev/test/kafka';
@@ -19,7 +24,8 @@ import type { NotificationTopics } from '../../plugins/notifications.ts';
 import { runKeyHeader, runStartsPerMinute } from './alerts.ts';
 import { labEmailTexts, labRefusedSender } from './email.ts';
 import { labUnknownEvent } from './events.ts';
-import { emailsPerMinute, limitedPerMinute } from './routes.ts';
+import { labMadeUpToken, labPushTexts } from './push.ts';
+import { emailsPerMinute, limitedPerMinute, pushesPerMinute } from './routes.ts';
 
 const appUrl = 'http://playground.localhost';
 const owner = 'Grace.Hopper@example.com';
@@ -33,6 +39,7 @@ const topics: NotificationTopics = {
   outcomesGroup: uniqueTopic('playground-api.notification-outcomes'),
 };
 const requested: EmailRequestedEvent[] = [];
+const pushes: PushRequestedEvent[] = [];
 const setAside: { readonly id: string; readonly type: string }[] = [];
 let google: GoogleStandIn;
 let pool: pg.Pool;
@@ -56,9 +63,13 @@ beforeAll(async () => {
       defineConsumer({
         group: uniqueTopic('notifications-api.requests'),
         topics: [topics.requests],
-        events: [emailRequested],
+        events: [emailRequested, pushRequested],
         handle: async (request) => {
-          requested.push(request);
+          if (request.type === pushRequested.type) {
+            pushes.push(request);
+          } else {
+            requested.push(request);
+          }
         },
       }),
       defineConsumer({
@@ -304,6 +315,82 @@ describe('the test email of the lab', () => {
   });
 });
 
+describe('the test push of the lab', () => {
+  function send(headers: Record<string, string>, app: App = kept.app) {
+    return app.inject({ method: 'POST', url: '/api/v1/lab/push', headers });
+  }
+
+  async function addPhone(headers: Record<string, string>): Promise<{ id: string; token: string }> {
+    const token = `lab-test-phone-${randomUUID()}`;
+    const response = await kept.app.inject({
+      method: 'POST',
+      url: '/api/v1/devices',
+      headers: { ...headers, 'content-type': 'application/json' },
+      payload: JSON.stringify({ platform: 'android', token }),
+    });
+    expect(response.statusCode).toBe(201);
+    return { id: (response.json() as { id: string }).id, token };
+  }
+
+  it("asks the notifications service for one push to each of the owner's phones, in the owner's language", async () => {
+    const grace = await signInAs(owner);
+    const phones = [await addPhone(grace), await addPhone(grace)];
+
+    const response = await send({ ...grace, 'accept-language': 'es-ES,es;q=0.9' });
+
+    expect(response.statusCode).toBe(202);
+    const answer = response.json() as {
+      requests: { requestId: string; deviceId: string }[];
+      traceId: null;
+    };
+    expect(answer.traceId).toBeNull();
+    expect(answer.requests.map((push) => push.deviceId)).toEqual(phones.map((phone) => phone.id));
+    for (const [index, phone] of phones.entries()) {
+      const push = await eventually('the lab push', () =>
+        pushes.find((event) => event.id === answer.requests[index]?.requestId)
+      );
+      expect(push.data).toEqual({
+        device: { id: phone.id, platform: 'android', token: phone.token },
+        title: labPushTexts.es.title,
+        body: labPushTexts.es.body.replace('{{product}}', 'Playground'),
+        data: {},
+        tags: { template: 'lab-push', locale: 'es' },
+      });
+    }
+  });
+
+  it('answers 409 to a person with no phone, and sends nothing', async () => {
+    const before = pushes.length;
+
+    expectProblem(await send(await signInAs('hedy@example.com'), open.app), {
+      status: 409,
+      code: 'device.none',
+    });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(pushes.length).toBe(before);
+  });
+
+  it(`answers ${pushesPerMinute} time a minute for each person, then 429 with Retry-After`, async () => {
+    const radia = await signInAs('radia@example.com');
+    await addPhone(radia);
+
+    expect((await send(radia, open.app)).statusCode).toBe(202);
+    const refused = await send(radia, open.app);
+
+    expectProblem(refused, { status: 429, code: 'request.rate_limited' });
+    expect(Number(refused.headers['retry-after'])).toBeGreaterThan(50);
+  });
+
+  it('sends nothing for a stranger, who gets 404', async () => {
+    const stranger = await signInAs('joan@example.com');
+    const phone = await addPhone(stranger);
+
+    expectProblem(await send(stranger), { status: 404, code: 'lab.not_found' });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(pushes.filter((event) => event.data.device.id === phone.id)).toHaveLength(0);
+  });
+});
+
 describe('the alert cards of the lab', () => {
   type RunAnswer = { kind: string; startedAt: string; endsAt: string; sent: number };
 
@@ -389,6 +476,19 @@ describe('the alert cards of the lab', () => {
 
     expect(request.data.to.email.toLowerCase()).toBe(owner.toLowerCase());
     expect(request.data.tags).toMatchObject({ template: 'lab-refused-email' });
+  });
+
+  it('asks the notifications service for a push to an iPhone that does not exist', async () => {
+    const grace = await signInAs(owner);
+    const before = pushes.length;
+
+    expect((await alerts('POST', '/push', grace)).statusCode).toBe(202);
+    const push = await eventually('the failing push', () =>
+      pushes.slice(before).find((event) => event.data.tags.template === 'lab-failing-push')
+    );
+
+    expect(push.data.device).toMatchObject({ platform: 'ios', token: labMadeUpToken });
+    expect(push.data.tags).toMatchObject({ locale: 'en' });
   });
 
   it('sends an event the notifications service does not know, which its reader sets aside', async () => {

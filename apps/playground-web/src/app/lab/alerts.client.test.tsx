@@ -145,6 +145,22 @@ describe('a quiet alert card', () => {
     });
   });
 
+  it('sends the push that fails for good once, as a one-time event', async () => {
+    const sent = run('push', 0);
+    api.post.mockResolvedValueOnce(answer(202, sent));
+    await render(<LabAlert kind="push" loud={false} />);
+
+    await press(t('lab.alerts.send'));
+
+    await expect
+      .element(page.getByText(t('lab.alerts.sent', { time: clock(sent.startedAt) })))
+      .toBeVisible();
+    expect(api.post).toHaveBeenCalledWith('/api/v1/lab/alerts/{kind}', {
+      params: { path: { kind: 'push' } },
+      headers: { 'accept-language': 'en' },
+    });
+  });
+
   it('shows the wait after too many starts, and a failure when the API cannot answer', async () => {
     api.post.mockResolvedValueOnce(answer(429, undefined, 42));
     api.post.mockRejectedValueOnce(new TypeError('Failed to fetch'));

@@ -1,18 +1,32 @@
 import { trace } from '@opentelemetry/api';
-import { type ApiPlugin, limitEachCaller, notFound, problemResponses } from '@zigordev/api';
+import {
+  type ApiPlugin,
+  conflict,
+  limitEachCaller,
+  notFound,
+  problemResponses,
+} from '@zigordev/api';
 import type { AuthMethod, AuthUser } from '@zigordev/auth';
-import { addToOutbox, type Database } from '@zigordev/events';
+import { addToOutbox } from '@zigordev/events';
 import type { Flags } from '@zigordev/flags';
-import { emailRequested } from '@zigordev/notifications-events';
+import { emailRequested, pushRequested } from '@zigordev/notifications-events';
 import type { FastifyRequest } from 'fastify';
 import { recipientOf } from '../../plugins/emails.ts';
 import { languageFrom } from '../../plugins/sign-in.ts';
+import { type Database, devicesRepository } from '../devices/repository.ts';
 import { type LabAccess, type LabSettings, labAccessOf } from './access.ts';
 import { labAlerts, selfRequestPath } from './alerts.ts';
 import { labEmailOf, labEmailTemplate, traceIdOf } from './email.ts';
 import { flagsOf } from './flags.ts';
+import { labPushOf, labPushTemplate } from './push.ts';
 import { createRuns } from './runs.ts';
-import { labEmailSchema, labFlagsSchema, labLimitedSchema, labSchema } from './schemas.ts';
+import {
+  labEmailSchema,
+  labFlagsSchema,
+  labLimitedSchema,
+  labPushSchema,
+  labSchema,
+} from './schemas.ts';
 
 export interface LabOptions {
   readonly settings: LabSettings;
@@ -31,6 +45,7 @@ interface Visitor {
 
 export const limitedPerMinute = 3;
 export const emailsPerMinute = 1;
+export const pushesPerMinute = 1;
 
 export const lab: ApiPlugin<LabOptions> = async (app, options) => {
   const accessOf = labAccessOf(options.settings);
@@ -147,6 +162,53 @@ export const lab: ApiPlugin<LabOptions> = async (app, options) => {
       return reply
         .code(202)
         .send({ requestId: email.id, traceId: traceIdOf(trace.getActiveSpan()) });
+    }
+  );
+
+  app.post(
+    '/push',
+    {
+      preHandler: limitEachCaller(app, { max: pushesPerMinute, windowMs: 60_000 }),
+      schema: {
+        summary: 'Send a test push to your phones',
+        description:
+          'Asks the notifications service, over Kafka, to send one push to each phone where the person who is signed in turned on notifications, in the language that Accept-Language names, or English. A person may ask once a minute, and a person with no phone gets 409. The answer comes before the push, with the id of each request and the id of the trace that follows them from the API through Kafka to the notifications service.',
+        tags,
+        operationId: 'sendLabPush',
+        response: { 202: labPushSchema, ...problemResponses(401, 404, 409, 429) },
+      },
+    },
+    async (request, reply) => {
+      const { user } = visitorOf(request);
+      const lang = languageFrom(request.headers['accept-language']);
+      const targets = await devicesRepository(options.db).targetsOf(user.id);
+      if (targets.length === 0) {
+        throw conflict(
+          'device.none',
+          'You have no phone that receives push. Turn on notifications on a phone first.'
+        );
+      }
+      const requests = await options.db.transaction(async (tx) => {
+        const requested: { requestId: string; deviceId: string }[] = [];
+        for (const target of targets) {
+          const push = await addToOutbox(tx, {
+            topic: options.requestsTopic,
+            event: pushRequested,
+            data: labPushOf(target, lang, options.product),
+          });
+          requested.push({ requestId: push.id, deviceId: target.id });
+        }
+        return requested;
+      });
+      for (const { requestId, deviceId } of requests) {
+        request.log.info({
+          event: 'push.requested',
+          requestId,
+          deviceId,
+          template: labPushTemplate,
+        });
+      }
+      return reply.code(202).send({ requests, traceId: traceIdOf(trace.getActiveSpan()) });
     }
   );
 };

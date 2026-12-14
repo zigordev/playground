@@ -165,7 +165,8 @@
       "inbox": "In your inbox",
       "grafana": "In Grafana",
       "phone": "Your phone",
-      "alertEmail": "Alert email"
+      "alertEmail": "Alert email",
+      "app": "In the phone app"
     },
     "signIn": {
       "title": "Sign-in",
@@ -240,6 +241,20 @@
       "refused": "You asked less than a minute ago. Try again in {seconds, plural, one {# second} other {# seconds}}.",
       "failed": "The API did not take the request."
     },
+    "push": {
+      "title": "Push",
+      "text": "Sends a push to each phone where you turned on notifications in the Playground app: from the API over Kafka to the notifications service, which hands it to Firebase. One trace follows it the whole way. Only the laptop's Android emulator gets one, through the shared Firebase test project, because production has no key for push.",
+      "send": "Send me a test push",
+      "requested": "{count, plural, one {Requested for your phone.} other {Requested for your # phones.}} It shows within seconds.",
+      "request": "Request",
+      "none": "No phone of yours has notifications on. On the laptop, sign in to the Playground app on the Android emulator and turn them on in your account.",
+      "inGrafana": "The push in Grafana",
+      "trace": "Its trace",
+      "logs": "Its log lines",
+      "metric": "Pushes sent and failed",
+      "refused": "You asked less than a minute ago. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+      "failed": "The API did not take the request."
+    },
     "browser": {
       "title": "Browser monitoring",
       "text": "Every page sends its errors, its load times and its Web Vitals to /rum, and the platform passes them on to Grafana. Throw an error in this page, or open a page that takes 3 seconds to answer.",
@@ -293,6 +308,10 @@
       "deadLetter": {
         "title": "A message reached a dead-letter topic",
         "text": "Sends the notifications service an event of a type that it does not know. Its reader sets the event aside in the dead-letter topic, and the alert fires within about 2 minutes."
+      },
+      "push": {
+        "title": "A push failed for good",
+        "text": "Asks the notifications service for a push to an iPhone that does not exist. The service cannot reach an iPhone yet, so it fails the push for good without sending it, and the alert fires within about 2 minutes."
       }
     }
   }

@@ -1,6 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 
-export const runKinds = ['errors', 'slow', 'email', 'dead-letter'] as const;
+export const runKinds = ['errors', 'slow', 'email', 'dead-letter', 'push'] as const;
 
 export type RunKind = (typeof runKinds)[number];
 
@@ -14,6 +14,7 @@ export const runPlans: Readonly<Record<RunKind, RunPlan>> = {
   slow: { everyMs: 10_000, times: 90 },
   email: { everyMs: 0, times: 1 },
   'dead-letter': { everyMs: 0, times: 1 },
+  push: { everyMs: 0, times: 1 },
 };
 
 export interface Run {

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import styles from '../layout.module.css';
 import { startOutage, stopOutage } from './outage-actions.ts';
 
-export type AlertKind = 'errors' | 'slow' | 'outside' | 'email' | 'dead-letter';
+export type AlertKind = 'errors' | 'slow' | 'outside' | 'email' | 'dead-letter' | 'push';
 
 export interface LabAlertProps {
   readonly kind: AlertKind;
@@ -27,7 +27,7 @@ type State =
 const api = createPlaygroundApiClient({ baseUrl: '' });
 
 function isOneShot(kind: AlertKind): boolean {
-  return kind === 'email' || kind === 'dead-letter';
+  return kind === 'email' || kind === 'dead-letter' || kind === 'push';
 }
 
 async function start(kind: AlertKind, locale: string): Promise<State> {

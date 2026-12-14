@@ -2,13 +2,14 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { type ApiPlugin, limitEachCaller, notFound, problemResponses } from '@zigordev/api';
 import type { AuthUser } from '@zigordev/auth';
 import { addToOutbox, type Database } from '@zigordev/events';
-import { emailRequested } from '@zigordev/notifications-events';
+import { emailRequested, pushRequested } from '@zigordev/notifications-events';
 import type { FastifyRequest } from 'fastify';
 import * as z from 'zod';
 import { recipientOf } from '../../plugins/emails.ts';
 import { languageFrom } from '../../plugins/sign-in.ts';
 import { labRefusedEmailOf, labRefusedEmailTemplate } from './email.ts';
 import { labUnknownEvent } from './events.ts';
+import { labFailingPushOf, labFailingPushTemplate } from './push.ts';
 import type { Act, Run, RunKind, Runs } from './runs.ts';
 import {
   labRunParams,
@@ -98,6 +99,24 @@ export const labAlerts: ApiPlugin<LabAlertsOptions> = async (app, options) => {
           app.log.info({ event: 'lab.unknown_event_sent', eventId: unknown.id });
           return true;
         };
+      case 'push': {
+        const lang = languageFrom(request.headers['accept-language']);
+        return async () => {
+          const data = labFailingPushOf(lang, options.product);
+          const push = await addToOutbox(options.db, {
+            topic: options.requestsTopic,
+            event: pushRequested,
+            data,
+          });
+          app.log.info({
+            event: 'push.requested',
+            requestId: push.id,
+            deviceId: data.device.id,
+            template: labFailingPushTemplate,
+          });
+          return true;
+        };
+      }
     }
   }
 
@@ -123,7 +142,7 @@ export const labAlerts: ApiPlugin<LabAlertsOptions> = async (app, options) => {
       schema: {
         summary: 'Start an alert run',
         description:
-          'Starts a run that fires a real alert through its real rule, and answers before the run ends. errors: the API sends itself a request every 10 seconds for about 8 minutes, and each fails with a server error. slow: the same for about 15 minutes, and each takes 1.5 seconds. email: one email from a sender the notifications service refuses, so it fails for good without being sent. dead-letter: one event of a type the notifications service does not know, which it sets aside in its dead-letter topic. A run of a kind that is going on already is answered as it is, not started again.',
+          'Starts a run that fires a real alert through its real rule, and answers before the run ends. errors: the API sends itself a request every 10 seconds for about 8 minutes, and each fails with a server error. slow: the same for about 15 minutes, and each takes 1.5 seconds. email: one email from a sender the notifications service refuses, so it fails for good without being sent. dead-letter: one event of a type the notifications service does not know, which it sets aside in its dead-letter topic. push: one push to an iPhone that does not exist, which the notifications service fails for good as not_configured without sending it, because it cannot reach an iPhone yet. A run of a kind that is going on already is answered as it is, not started again.',
         tags,
         operationId: 'startLabRun',
         params: labRunParams,
